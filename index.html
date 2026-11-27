@@ -3,679 +3,629 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quartz</title>
+  <title>Quartz AI</title>
   <style>
     :root {
-      /* 60% Deep Midnight Indigo Base */
-      --bg-main: #181528;
-      --bg-sidebar: #1F1B33;
-      --bg-card: #272240;
-      --bg-input: #2D2749;
-      --border: #3B345E;
-
-      /* 30% Soft Lavender / Purple */
-      --purple: #9B72F2;
-      --purple-dark: #7C52D9;
-      --purple-soft: rgba(155, 114, 242, 0.16);
-
-      /* 10% Mint Green Accent */
-      --mint: #4ADE99;
-      --mint-hover: #36C985;
-      --mint-text: #0F172A;
-
-      /* Text */
-      --text-main: #F8FAFC;
-      --text-muted: #A6A0C4;
-      --danger: #F87171;
+      --bg-base: #181528;
+      --bg-panel: #201c35;
+      --bg-card: #282342;
+      --accent-purple: #9B72F2;
+      --accent-mint: #4ADE99;
+      --text-main: #F4F2FF;
+      --text-muted: #A7A1C4;
+      --border-subtle: rgba(155, 114, 242, 0.22);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, -apple-system, sans-serif; }
 
     body {
-      background: var(--bg-main);
+      background: var(--bg-base);
       color: var(--text-main);
-      height: 100vh;
-      overflow: hidden;
+      min-height: 100vh;
+      display: flex;
     }
 
-    /* ================= LOCK SCREEN ================= */
-    #lock-screen {
-      height: 100vh;
+    .hidden { display: none !important; }
+
+    /* Auth Screen */
+    .auth-wrap {
+      width: 100%;
+      min-height: 100vh;
       display: flex;
-      justify-content: center;
       align-items: center;
+      justify-content: center;
       padding: 20px;
-      background: radial-gradient(circle at top center, #2D2552 0%, var(--bg-main) 68%);
     }
 
-    .lock-card {
-      background: var(--bg-sidebar);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 36px 32px;
+    .auth-card {
       width: 100%;
-      max-width: 400px;
-      text-align: center;
-      box-shadow: 0 24px 60px rgba(10, 8, 22, 0.7);
+      max-width: 420px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 28px;
     }
 
-    .logo-badge {
-      width: 50px;
-      height: 50px;
-      margin: 0 auto 14px;
-      border-radius: 15px;
-      background: linear-gradient(135deg, var(--mint), var(--purple));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 22px;
-      color: #120F22;
-      box-shadow: 0 8px 24px rgba(74, 222, 153, 0.28);
-    }
-
-    .lock-card h1 {
-      font-size: 27px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-main);
-      margin-bottom: 6px;
-    }
-
-    .lock-card p {
-      font-size: 13.5px;
-      color: var(--text-muted);
-      margin-bottom: 22px;
-    }
-
-    .lock-card input {
-      width: 100%;
-      padding: 13px 15px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg-main);
-      color: var(--text-main);
-      font-size: 15px;
-      margin-bottom: 14px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .lock-card input:focus {
-      border-color: var(--purple);
-    }
-
-    /* 10% Mint CTA Button */
-    .btn-mint {
-      background: var(--mint);
-      color: var(--mint-text);
-      border: none;
-      border-radius: 11px;
-      padding: 11px 18px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s, transform 0.1s;
-    }
-
-    .btn-mint:hover {
-      background: var(--mint-hover);
-    }
-
-    .btn-mint:active {
-      transform: scale(0.98);
-    }
-
-    .btn-mint:disabled {
-      background: #3B345E;
-      color: var(--text-muted);
-      cursor: not-allowed;
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 12.5px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .btn-ghost:hover {
-      color: var(--text-main);
-      border-color: var(--purple);
-      background: var(--bg-card);
-    }
-
-    #error-msg {
-      color: var(--danger);
-      font-size: 13px;
-      margin-top: 12px;
-      display: none;
-    }
-
-    /* ================= MAIN APP SHELL ================= */
-    #app-shell {
-      display: none;
-      height: 100vh;
-      width: 100%;
-    }
-
-    /* Sidebar */
-    aside {
-      width: 270px;
-      background: var(--bg-sidebar);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      padding: 16px;
-      gap: 14px;
-    }
-
-    .side-header {
+    .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 4px 2px 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .side-logo {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, var(--mint), var(--purple));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 15px;
-      color: #120F22;
-    }
-
-    .side-brand {
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-main);
+      margin-bottom: 8px;
     }
 
-    .side-actions {
-      display: flex;
-      gap: 8px;
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-mint);
     }
 
-    .side-actions .btn-mint {
+    .auth-sub { color: var(--text-muted); font-size: 13px; margin-bottom: 20px; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+    .tab-btn {
       flex: 1;
-      padding: 9px 12px;
-      font-size: 13px;
-    }
-
-    .history-label {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
       color: var(--text-muted);
-      padding: 0 4px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--accent-purple);
+      color: #fff;
+      border-color: var(--accent-purple);
     }
 
-    #history-list {
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-base);
+      color: var(--text-main);
+      outline: none;
+    }
+    .field input:focus { border-color: var(--accent-purple); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent-mint);
+      color: #0e1713;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .msg-error { color: #ff7b9c; font-size: 12px; margin-top: 10px; min-height: 16px; }
+
+    /* App Layout */
+    .app-shell { display: flex; width: 100%; min-height: 100vh; }
+
+    .sidebar {
+      width: 280px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-subtle);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-new {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent-purple);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .history-list {
       flex: 1;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     .history-item {
-      padding: 10px 12px;
+      padding: 10px;
       border-radius: 10px;
-      background: transparent;
+      background: var(--bg-base);
       border: 1px solid transparent;
-      color: var(--text-muted);
-      font-size: 13px;
-      text-align: left;
       cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: 0.15s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .history-item.active { border-color: var(--accent-purple); background: var(--bg-card); }
+    .history-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .del-btn:hover { color: #ff7b9c; }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
-    .history-item:hover {
-      background: var(--bg-card);
+    .btn-ghost {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
       color: var(--text-main);
+      cursor: pointer;
+      font-size: 12px;
     }
 
-    /* 30% Purple Active State */
-    .history-item.active {
-      background: var(--purple-soft);
-      border-color: rgba(155, 114, 242, 0.5);
-      color: #D4C2FC;
-      font-weight: 500;
-    }
-
-    /* Main Workspace */
-    main {
+    .main-area {
       flex: 1;
       display: flex;
       flex-direction: column;
-      min-width: 0;
-      background: var(--bg-main);
+      max-height: 100vh;
     }
 
-    header {
-      height: 62px;
-      padding: 0 24px;
-      background: var(--bg-sidebar);
-      border-bottom: 1px solid var(--border);
+    .topbar {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-subtle);
       display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
       align-items: center;
       justify-content: space-between;
+      background: var(--bg-panel);
     }
 
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .controls-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    .header-title {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+    select, .key-input {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-base);
       color: var(--text-main);
+      font-size: 12px;
     }
 
-    .status-pill {
-      font-size: 11px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(74, 222, 153, 0.14);
-      color: var(--mint);
-      border: 1px solid rgba(74, 222, 153, 0.3);
-      font-weight: 600;
-    }
-
-    select {
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 500;
-      outline: none;
-      cursor: pointer;
-    }
-
-    select:focus {
-      border-color: var(--purple);
-    }
-
-    #chat-box {
+    .chat-box {
       flex: 1;
       overflow-y: auto;
-      padding: 26px 28px;
+      padding: 24px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
-    .msg {
-      max-width: 76%;
-      padding: 13px 17px;
-      border-radius: 15px;
-      line-height: 1.55;
-      font-size: 14.5px;
+    .hero {
+      margin: auto;
+      text-align: center;
+      max-width: 480px;
+      color: var(--text-muted);
+    }
+    .hero h1 { color: var(--text-main); font-size: 28px; margin-bottom: 8px; }
+
+    .bubble {
+      max-width: 78%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      line-height: 1.5;
+      font-size: 14px;
       white-space: pre-wrap;
-      word-wrap: break-word;
     }
-
-    /* 30% Purple User Bubble */
-    .user-msg {
+    .bubble.user {
       align-self: flex-end;
-      background: linear-gradient(135deg, var(--purple), var(--purple-dark));
-      color: #ffffff;
-      border-bottom-right-radius: 4px;
-      box-shadow: 0 6px 20px rgba(124, 82, 217, 0.3);
+      background: var(--accent-purple);
+      color: #fff;
     }
-
-    /* 60% Card AI Bubble */
-    .ai-msg {
+    .bubble.assistant {
       align-self: flex-start;
       background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 4px;
-    }
-
-    .ai-msg img {
-      display: block;
-      max-width: 100%;
-      max-height: 380px;
-      border-radius: 10px;
-      margin-top: 10px;
-      border: 1px solid var(--border);
-    }
-
-    /* Composer */
-    .composer-wrap {
-      padding: 16px 24px 20px;
-      background: var(--bg-sidebar);
-      border-top: 1px solid var(--border);
+      border: 1px solid var(--border-subtle);
     }
 
     .composer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
       display: flex;
       gap: 10px;
-      align-items: flex-end;
-      max-width: 960px;
-      margin: 0 auto;
     }
 
-    textarea {
+    .composer textarea {
       flex: 1;
-      background: var(--bg-input);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 13px 15px;
-      font-size: 14.5px;
       resize: none;
-      min-height: 50px;
-      max-height: 150px;
+      min-height: 44px;
+      max-height: 130px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-base);
+      color: var(--text-main);
       outline: none;
-      line-height: 1.45;
-      transition: border-color 0.2s;
     }
 
-    textarea:focus {
-      border-color: var(--purple);
-    }
-
-    #send-btn {
-      height: 50px;
-      padding: 0 24px;
-      border-radius: 13px;
+    .btn-send {
+      padding: 0 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent-mint);
+      color: #0e1713;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     @media (max-width: 768px) {
-      aside { display: none; }
-      .msg { max-width: 92%; }
-      #chat-box { padding: 18px 16px; }
+      .sidebar { position: fixed; left: 0; top: 0; bottom: 0; z-index: 20; transform: translateX(-100%); transition: 0.2s; }
+      .sidebar.open { transform: translateX(0); }
     }
   </style>
 </head>
 <body>
 
-  <!-- Lock Screen -->
-  <div id="lock-screen">
-    <div class="lock-card">
-      <div class="logo-badge">Q</div>
-      <h1>Quartz</h1>
-      <p>Private workspace — enter password to continue</p>
-      <input type="password" id="password-input" placeholder="Enter password..." />
-      <button class="btn-mint" style="width:100%" onclick="checkPassword()">Unlock Quartz</button>
-      <div id="error-msg">Incorrect password. Please try again.</div>
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand"><span class="brand-dot"></span>Quartz</div>
+      <p class="auth-sub">Create an account or sign in to access your saved chats.</p>
+
+      <div class="tabs">
+        <button id="loginTab" class="tab-btn active" onclick="switchAuthTab('login')">Sign In</button>
+        <button id="registerTab" class="tab-btn" onclick="switchAuthTab('register')">Register</button>
+      </div>
+
+      <form id="authForm">
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" type="text" required autocomplete="username" placeholder="e.g. quartz_user" />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" required autocomplete="current-password" placeholder="Enter password" />
+        </div>
+        <button type="submit" id="authSubmitBtn" class="btn-primary">Sign In</button>
+        <div id="authError" class="msg-error"></div>
+      </form>
     </div>
   </div>
 
-  <!-- Main Workspace -->
-  <div id="app-shell">
-    <aside>
-      <div class="side-header">
-        <div class="side-logo">Q</div>
-        <div class="side-brand">Quartz</div>
+  <!-- MAIN APP -->
+  <div id="appShell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="brand"><span class="brand-dot"></span>Quartz</div>
+      <button class="btn-new" onclick="createNewChat()">+ New Chat</button>
+      <div id="historyList" class="history-list"></div>
+      <div class="sidebar-footer">
+        <div id="activeUserLabel"></div>
+        <button class="btn-ghost" onclick="logout()">Sign Out</button>
       </div>
-
-      <div class="side-actions">
-        <button class="btn-mint" onclick="newChat()">+ New Chat</button>
-        <button class="btn-ghost" onclick="clearAllHistory()">Clear</button>
-      </div>
-
-      <div class="history-label">History</div>
-      <div id="history-list"></div>
     </aside>
 
-    <main>
-      <header>
-        <div class="header-left">
-          <span class="header-title">Quartz</span>
-          <span class="status-pill">Fast AI</span>
+    <main class="main-area">
+      <header class="topbar">
+        <div class="controls-group">
+          <button class="btn-ghost" onclick="toggleSidebar()">Menu</button>
+          <select id="modeSelect">
+            <option value="qa">Precise Q&amp;A</option>
+            <option value="guess">Guess Paper</option>
+            <option value="photo">Photo Prompt</option>
+          </select>
         </div>
-        <select id="mode-select">
-          <option value="qa">Precise Q&A</option>
-          <option value="guess">Guess Paper Mode</option>
-          <option value="image">Photo Generator</option>
-        </select>
+
+        <div class="controls-group">
+          <input id="apiKeyInput" class="key-input" type="password" placeholder="Gemini API Key (saved locally)" />
+          <button class="btn-ghost" onclick="saveApiKey()">Save Key</button>
+        </div>
       </header>
 
-      <div id="chat-box"></div>
-
-      <div class="composer-wrap">
-        <div class="composer">
-          <textarea id="prompt-input" placeholder="Ask Quartz anything, paste past papers, or describe an image..."></textarea>
-          <button id="send-btn" class="btn-mint" onclick="handleSend()">Send</button>
+      <div id="chatBox" class="chat-box">
+        <div id="heroState" class="hero">
+          <h1>Quartz</h1>
+          <p>Select a mode above, save your API key locally, and start chatting. Your history stays tied to your account in this browser.</p>
         </div>
       </div>
+
+      <form id="chatForm" class="composer">
+        <textarea id="promptInput" rows="1" placeholder="Ask Quartz anything..." required></textarea>
+        <button type="submit" id="sendBtn" class="btn-send">Send</button>
+      </form>
     </main>
   </div>
 
   <script>
-    // =========================================================
-    // APNI SETTINGS YAHAN DAALEIN:
-    // =========================================================
-    const MY_PASSWORD = "subhan1122"; // <-- Apna password likhein
-    const GEMINI_API_KEY = ""; // <-- Apni Google AI Studio API key paste karein
+    const USERS_KEY = "quartz_users_v1";
+    const SESSION_KEY = "quartz_session_v1";
 
-    const TEXT_MODEL = "gemini-3.1-flash-lite";
-    const IMAGE_MODEL = "imagen-3.0-generate-002";
-    const STORAGE_KEY = "quartz_ai_history_v1";
-    // =========================================================
+    let authMode = "login";
+    let currentUser = null;
+    let activeChatId = null;
 
-    let chats = loadChats();
-    let activeChatId = chats.length > 0 ? chats[0].id : null;
+    function getUsers() {
+      return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
+    }
 
-    function loadChats() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      } catch {
-        return [];
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    function userStorageKey(suffix) {
+      return `quartz_${currentUser}_${suffix}`;
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById("loginTab").classList.toggle("active", mode === "login");
+      document.getElementById("registerTab").classList.toggle("active", mode === "register");
+      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Sign In" : "Create Account";
+      document.getElementById("authError").textContent = "";
+    }
+
+    document.getElementById("authForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim().toLowerCase();
+      const password = document.getElementById("password").value;
+      const errEl = document.getElementById("authError");
+      const users = getUsers();
+
+      if (!username || !password) {
+        errEl.textContent = "Username and password are required.";
+        return;
       }
-    }
 
-    function saveChats() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
-      renderHistory();
-    }
-
-    function checkPassword() {
-      const val = document.getElementById("password-input").value.trim();
-      if (val === MY_PASSWORD) {
-        document.getElementById("lock-screen").style.display = "none";
-        document.getElementById("app-shell").style.display = "flex";
-        if (!activeChatId) newChat();
-        else {
-          renderHistory();
-          renderActiveChat();
+      if (authMode === "register") {
+        if (users[username]) {
+          errEl.textContent = "This username already exists. Try signing in.";
+          return;
         }
+        users[username] = { password, createdAt: Date.now() };
+        saveUsers(users);
+        loginSuccess(username);
       } else {
-        document.getElementById("error-msg").style.display = "block";
+        if (!users[username] || users[username].password !== password) {
+          errEl.textContent = "Invalid username or password.";
+          return;
+        }
+        loginSuccess(username);
+      }
+    });
+
+    function loginSuccess(username) {
+      currentUser = username;
+      localStorage.setItem(SESSION_KEY, username);
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      document.getElementById("activeUserLabel").textContent = `Signed in: ${username}`;
+      document.getElementById("apiKeyInput").value = localStorage.getItem(userStorageKey("api_key")) || "";
+
+      const chats = getChats();
+      activeChatId = chats[0]?.id || null;
+      if (!activeChatId) createNewChat();
+      else {
+        renderHistory();
+        renderMessages();
       }
     }
 
-    document.getElementById("password-input").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") checkPassword();
-    });
+    function logout() {
+      currentUser = null;
+      activeChatId = null;
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+      document.getElementById("password").value = "";
+    }
 
-    document.getElementById("prompt-input").addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        handleSend();
-      }
-    });
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+    }
 
-    function newChat() {
-      const id = "chat_" + Date.now();
-      chats.unshift({
-        id,
+    function saveApiKey() {
+      const val = document.getElementById("apiKeyInput").value.trim();
+      localStorage.setItem(userStorageKey("api_key"), val);
+      alert("API key saved locally for your account.");
+    }
+
+    function getChats() {
+      return JSON.parse(localStorage.getItem(userStorageKey("chats")) || "[]");
+    }
+
+    function saveChats(chats) {
+      localStorage.setItem(userStorageKey("chats"), JSON.stringify(chats));
+    }
+
+    function createNewChat() {
+      const chats = getChats();
+      const newChat = {
+        id: "chat_" + Date.now(),
         title: "New Chat",
-        messages: [
-          {
-            role: "ai",
-            text: "Quartz is ready.\n• Precise Q&A: Fast, accurate, and direct answers.\n• Guess Paper Mode: Paste past papers or topics for high-probability exam predictions.\n• Photo Generator: Describe any image you want to create."
-          }
-        ]
-      });
-      activeChatId = id;
-      saveChats();
-      renderActiveChat();
+        messages: []
+      };
+      chats.unshift(newChat);
+      saveChats(chats);
+      activeChatId = newChat.id;
+      renderHistory();
+      renderMessages();
     }
 
     function selectChat(id) {
       activeChatId = id;
       renderHistory();
-      renderActiveChat();
+      renderMessages();
+      document.getElementById("sidebar").classList.remove("open");
     }
 
-    function clearAllHistory() {
-      chats = [];
-      activeChatId = null;
-      localStorage.removeItem(STORAGE_KEY);
-      newChat();
+    function deleteChat(e, id) {
+      e.stopPropagation();
+      let chats = getChats().filter((c) => c.id !== id);
+      saveChats(chats);
+      if (activeChatId === id) {
+        activeChatId = chats[0]?.id || null;
+        if (!activeChatId) createNewChat();
+      }
+      renderHistory();
+      renderMessages();
     }
 
     function renderHistory() {
-      const list = document.getElementById("history-list");
+      const list = document.getElementById("historyList");
+      const chats = getChats();
       list.innerHTML = "";
-      chats.forEach((c) => {
-        const btn = document.createElement("button");
-        btn.className = "history-item" + (c.id === activeChatId ? " active" : "");
-        btn.innerText = c.title;
-        btn.onclick = () => selectChat(c.id);
-        list.appendChild(btn);
-      });
-    }
 
-    function renderActiveChat() {
-      const chatBox = document.getElementById("chat-box");
-      chatBox.innerHTML = "";
-      const current = chats.find((c) => c.id === activeChatId);
-      if (!current) return;
-
-      current.messages.forEach((m) => {
+      chats.forEach((chat) => {
         const div = document.createElement("div");
-        div.className = "msg " + (m.role === "user" ? "user-msg" : "ai-msg");
-        if (m.text) {
-          const span = document.createElement("div");
-          span.innerText = m.text;
-          div.appendChild(span);
-        }
-        if (m.imageUrl) {
-          const img = document.createElement("img");
-          img.src = m.imageUrl;
-          img.alt = "Quartz generated image";
-          div.appendChild(img);
-        }
-        chatBox.appendChild(div);
+        div.className = "history-item" + (chat.id === activeChatId ? " active" : "");
+        div.onclick = () => selectChat(chat.id);
+
+        const title = document.createElement("span");
+        title.className = "history-title";
+        title.textContent = chat.title;
+
+        const del = document.createElement("button");
+        del.className = "del-btn";
+        del.textContent = "x";
+        del.title = "Delete chat";
+        del.onclick = (ev) => deleteChat(ev, chat.id);
+
+        div.appendChild(title);
+        div.appendChild(del);
+        list.appendChild(div);
       });
-      chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    async function generatePhoto(promptText) {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:predict?key=${GEMINI_API_KEY}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            instances: [{ prompt: promptText }],
-            parameters: { sampleCount: 1 }
-          })
+    function renderMessages() {
+      const box = document.getElementById("chatBox");
+      const chats = getChats();
+      const chat = chats.find((c) => c.id === activeChatId);
+      box.innerHTML = "";
+
+      if (!chat || chat.messages.length === 0) {
+        box.innerHTML = `
+          <div class="hero">
+            <h1>Quartz</h1>
+            <p>Ask a question, request a guess paper, or describe an image prompt.</p>
+          </div>`;
+        return;
+      }
+
+      chat.messages.forEach((m) => {
+        const bubble = document.createElement("div");
+        bubble.className = "bubble " + m.role;
+        bubble.textContent = m.text;
+        box.appendChild(bubble);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function buildSystemPrompt(mode) {
+      if (mode === "guess") {
+        return "You are Quartz in Guess Paper mode. Provide structured likely exam topics, key questions, and concise study points.";
+      }
+      if (mode === "photo") {
+        return "You are Quartz in Photo Prompt mode. Write a clear, detailed visual prompt describing subject, lighting, composition, and style.";
+      }
+      return "You are Quartz in Precise Q&A mode. Give direct, accurate, concise answers.";
+    }
+
+    async function askGemini(apiKey, mode, promptText) {
+      const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+      let lastErr = "Request failed.";
+
+      for (const model of models) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                role: "user",
+                parts: [{ text: `${buildSystemPrompt(mode)}\n\nUser request: ${promptText}` }]
+              }]
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            lastErr = data?.error?.message || `HTTP ${res.status}`;
+            continue;
+          }
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (reply) return reply;
+        } catch (err) {
+          lastErr = err.message || "Network error";
         }
-      );
-      const data = await res.json();
-      if (data.error) throw new Error(data.error.message);
-      const base64 = data.predictions?.[0]?.bytesBase64Encoded;
-      if (!base64) throw new Error("Image could not be generated.");
-      return "data:image/png;base64," + base64;
+      }
+      throw new Error(lastErr);
     }
 
-    async function generateText(promptText, mode) {
-      const instruction = mode === "guess"
-        ? "You are Quartz, a fast and precise exam analyst. Rely strictly on the provided past papers or topics. List high-probability topics and likely questions concisely."
-        : "You are Quartz, a fast, precise, and accurate AI assistant. Give direct, clear, well-structured answers without unnecessary fluff.";
-
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent?key=${GEMINI_API_KEY}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: instruction }] },
-            contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: {
-              temperature: 0.2,
-              maxOutputTokens: 650
-            }
-          })
-        }
-      );
-      const data = await res.json();
-      if (data.error) throw new Error(data.error.message);
-      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!reply) throw new Error("No response received.");
-      return reply;
-    }
-
-    async function handleSend() {
-      const input = document.getElementById("prompt-input");
-      const sendBtn = document.getElementById("send-btn");
-      const mode = document.getElementById("mode-select").value;
+    document.getElementById("chatForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("promptInput");
       const text = input.value.trim();
       if (!text) return;
 
-      if (!activeChatId) newChat();
-      const current = chats.find((c) => c.id === activeChatId);
-      if (!current) return;
-
-      if (current.title === "New Chat") {
-        current.title = text.slice(0, 30) + (text.length > 30 ? "..." : "");
+      const apiKey = (localStorage.getItem(userStorageKey("api_key")) || document.getElementById("apiKeyInput").value).trim();
+      if (!apiKey) {
+        alert("Please enter and save your Gemini API key in the top bar first.");
+        return;
       }
 
-      current.messages.push({ role: "user", text });
+      const mode = document.getElementById("modeSelect").value;
+      const chats = getChats();
+      const chat = chats.find((c) => c.id === activeChatId);
+      if (!chat) return;
+
+      if (chat.messages.length === 0) {
+        chat.title = text.slice(0, 32);
+      }
+      chat.messages.push({ role: "user", text });
+      saveChats(chats);
+      renderHistory();
+      renderMessages();
+
       input.value = "";
+      const sendBtn = document.getElementById("sendBtn");
       sendBtn.disabled = true;
-      sendBtn.innerText = "...";
-      saveChats();
-      renderActiveChat();
+      sendBtn.textContent = "...";
 
       try {
-        if (mode === "image") {
-          const imgUrl = await generatePhoto(text);
-          current.messages.push({ role: "ai", text: "Generated image:", imageUrl: imgUrl });
-        } else {
-          const reply = await generateText(text, mode);
-          current.messages.push({ role: "ai", text: reply });
-        }
+        const reply = await askGemini(apiKey, mode, text);
+        chat.messages.push({ role: "assistant", text: reply });
       } catch (err) {
-        current.messages.push({ role: "ai", text: "Error: " + (err.message || "Request failed.") });
+        chat.messages.push({ role: "assistant", text: `Error: ${err.message}` });
+      } finally {
+        saveChats(chats);
+        renderMessages();
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Send";
       }
+    });
 
-      sendBtn.disabled = false;
-      sendBtn.innerText = "Send";
-      saveChats();
-      renderActiveChat();
+    const savedSession = localStorage.getItem(SESSION_KEY);
+    if (savedSession && getUsers()[savedSession]) {
+      loginSuccess(savedSession);
     }
   </script>
 </body>
