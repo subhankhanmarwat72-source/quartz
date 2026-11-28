@@ -500,6 +500,16 @@
               </button>
               <button
                 type="button"
+                onclick="hidePlusMenu(); openImageStudioModal();"
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-gray-200 hover:bg-white/[0.08] transition text-left"
+              >
+                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>Generate Image Studio</span>
+              </button>
+              <button
+                type="button"
                 onclick="hidePlusMenu(); openPresetsModal();"
                 class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-gray-200 hover:bg-white/[0.08] transition text-left"
               >
@@ -627,6 +637,64 @@
     </div>
   </div>
 
+  <!-- Image Generator Modal -->
+  <div id="image-studio-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+    <div class="w-full max-w-lg rounded-2xl bg-quartzRail border border-white/[0.1] shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5"><use href="#quartz-emblem"></use></svg>
+          <div>
+            <h3 class="text-sm font-semibold text-white">Quartz Image Generator</h3>
+            <p class="text-[11px] text-gray-400">Creates real rendered images with Canvas + cloud fallback</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeImageStudioModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/[0.07]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3.5 text-sm">
+        <div>
+          <label for="img-studio-prompt" class="block text-xs font-medium text-gray-300 mb-1">Describe your image</label>
+          <textarea
+            id="img-studio-prompt"
+            rows="3"
+            placeholder="e.g., futuristic neon city at night, mountain sunset landscape, abstract crystalline quartz art..."
+            class="w-full bg-quartzPill border border-white/[0.09] focus:border-blue-500 rounded-xl p-3 text-xs sm:text-sm text-white outline-none resize-none"
+          ></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="img-studio-style" class="block text-xs font-medium text-gray-300 mb-1">Style</label>
+            <select id="img-studio-style" class="w-full bg-quartzPill border border-white/[0.09] focus:border-blue-500 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none">
+              <option value="cinematic">Cinematic Scene</option>
+              <option value="cyberpunk">Neon &amp; Synth</option>
+              <option value="geometric">Geometric Quartz</option>
+              <option value="diagram">Clean Diagram</option>
+            </select>
+          </div>
+          <div>
+            <label for="img-studio-ratio" class="block text-xs font-medium text-gray-300 mb-1">Aspect Ratio</label>
+            <select id="img-studio-ratio" class="w-full bg-quartzPill border border-white/[0.09] focus:border-blue-500 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none">
+              <option value="16:9">16:9 Wide</option>
+              <option value="1:1">1:1 Square</option>
+              <option value="4:3">4:3 Classic</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-white/[0.08] bg-black/25 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeImageStudioModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-gray-300 hover:text-white hover:bg-white/[0.07]">
+          Cancel
+        </button>
+        <button type="button" onclick="submitImageStudioForm()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-quartzBlue hover:bg-quartzBlueGlow text-white shadow-bluePill">
+          Generate Image
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Settings Modal -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
     <div class="w-full max-w-lg rounded-2xl bg-quartzRail border border-white/[0.1] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
@@ -656,11 +724,34 @@
           <div>
             <label for="cfg-stream-speed" class="block text-xs font-medium text-gray-300 mb-1">Reply Speed</label>
             <select id="cfg-stream-speed" class="w-full bg-quartzPill border border-white/[0.09] focus:border-blue-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
-              <option value="instant">Instant (Zero Delay)</option>
-              <option value="ultra">Ultra-Fast Stream (Default)</option>
-              <option value="smooth">Smooth Stream</option>
-            </select>
-          </div>
+            <option value="instant">Instant (Zero Delay)</option>
+            <option value="ultra">Ultra-Fast Stream (Default)</option>
+            <option value="smooth">Smooth Stream</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="cfg-preferred-lang" class="block text-xs font-medium text-gray-300 mb-1">Language Preference</label>
+          <select id="cfg-preferred-lang" class="w-full bg-quartzPill border border-white/[0.09] focus:border-blue-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
+            <option value="auto">Auto Detect (Match User Language)</option>
+            <option value="roman-urdu">Roman English / Roman Urdu</option>
+            <option value="ur">Urdu (اردو)</option>
+            <option value="en">English</option>
+            <option value="ar">Arabic (العربية)</option>
+            <option value="hi">Hindi (हिन्दी)</option>
+            <option value="es">Spanish (Español)</option>
+            <option value="fr">French (Français)</option>
+            <option value="de">German (Deutsch)</option>
+            <option value="tr">Turkish (Türkçe)</option>
+            <option value="zh">Chinese (中文)</option>
+            <option value="ja">Japanese (日本語)</option>
+            <option value="ko">Korean (한국어)</option>
+            <option value="ru">Russian (Русский)</option>
+            <option value="pt">Portuguese (Português)</option>
+            <option value="it">Italian (Italiano)</option>
+            <option value="bn">Bengali (বাংলা)</option>
+            <option value="pa">Punjabi (ਪੰਜਾਬੀ / پنجابی)</option>
+          </select>
         </div>
 
         <div>
@@ -739,10 +830,84 @@
       userName: 'Explorer',
       mode: 'Fast', // 'Fast' | 'Auto' | 'Deep' | 'Code'
       streamSpeed: 'ultra', // 'instant' | 'ultra' | 'smooth'
+      preferredLang: 'auto', // 'auto' | 'roman-urdu' | 'ur' | 'en' | 'ar' | 'hi' | 'es' | 'fr' | 'de' | 'tr' | 'zh' | 'ja' | 'ko' | 'ru' | 'pt' | 'it' | 'bn' | 'pa'
       provider: 'builtin', // 'builtin' | 'gemini' | 'openai'
       apiKey: '',
-      systemPrompt: 'You are Quartz, an ultra-fast, sharp, and helpful AI assistant. Give clear, high-signal answers.',
+      systemPrompt: 'You are Quartz, an ultra-fast, sharp, and multilingual AI assistant. Always reply in the user’s language and script unless asked to translate.',
     };
+
+    const LANG_CATALOG = {
+      auto: { label: 'Auto Lang', badge: 'Auto', speech: 'en-US', name: 'Auto-detected language' },
+      'roman-urdu': { label: 'Roman EN/UR', badge: 'Roman', speech: 'en-US', name: 'Roman English / Roman Urdu' },
+      ur: { label: 'Urdu', badge: 'UR', speech: 'ur-PK', name: 'Urdu (اردو)' },
+      en: { label: 'English', badge: 'EN', speech: 'en-US', name: 'English' },
+      ar: { label: 'Arabic', badge: 'AR', speech: 'ar-SA', name: 'Arabic (العربية)' },
+      hi: { label: 'Hindi', badge: 'HI', speech: 'hi-IN', name: 'Hindi (हिन्दी)' },
+      es: { label: 'Spanish', badge: 'ES', speech: 'es-ES', name: 'Spanish (Español)' },
+      fr: { label: 'French', badge: 'FR', speech: 'fr-FR', name: 'French (Français)' },
+      de: { label: 'German', badge: 'DE', speech: 'de-DE', name: 'German (Deutsch)' },
+      tr: { label: 'Turkish', badge: 'TR', speech: 'tr-TR', name: 'Turkish (Türkçe)' },
+      zh: { label: 'Chinese', badge: 'ZH', speech: 'zh-CN', name: 'Chinese (中文)' },
+      ja: { label: 'Japanese', badge: 'JA', speech: 'ja-JP', name: 'Japanese (日本語)' },
+      ko: { label: 'Korean', badge: 'KO', speech: 'ko-KR', name: 'Korean (한국어)' },
+      ru: { label: 'Russian', badge: 'RU', speech: 'ru-RU', name: 'Russian (Русский)' },
+      pt: { label: 'Portuguese', badge: 'PT', speech: 'pt-PT', name: 'Portuguese (Português)' },
+      it: { label: 'Italian', badge: 'IT', speech: 'it-IT', name: 'Italian (Italiano)' },
+      bn: { label: 'Bengali', badge: 'BN', speech: 'bn-BD', name: 'Bengali (বাংলা)' },
+      pa: { label: 'Punjabi', badge: 'PA', speech: 'pa-IN', name: 'Punjabi' },
+    };
+
+    function detectLanguage(text = '') {
+      const sample = String(text || '').trim();
+      if (!sample) {
+        return appState.cfg.preferredLang !== 'auto' ? appState.cfg.preferredLang : 'en';
+      }
+      if (appState.cfg.preferredLang && appState.cfg.preferredLang !== 'auto') {
+        return appState.cfg.preferredLang;
+      }
+
+      // Script-based detection first
+      if (/[\uAC00-\uD7AF\u1100-\u11FF]/.test(sample)) return 'ko';
+      if (/[\u3040-\u30FF]/.test(sample)) return 'ja';
+      if (/[\u4E00-\u9FFF]/.test(sample)) return 'zh';
+      if (/[\u0400-\u04FF]/.test(sample)) return 'ru';
+      if (/[\u0980-\u09FF]/.test(sample)) return 'bn';
+      if (/[\u0A00-\u0A7F]/.test(sample)) return 'pa';
+      if (/[\u0900-\u097F]/.test(sample)) return 'hi';
+
+      if (/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(sample)) {
+        if (/[ہھڈڑٹںےیگچپک]/.test(sample) || /\b(ہے|ہیں|کا|کی|کے|میں|اور|کیا|کب|کیسے|تم|آپ|مجھے|کرنا|سکتے|ہو)\b/.test(sample)) {
+          return 'ur';
+        }
+        return 'ar';
+      }
+
+      const low = sample.toLowerCase();
+
+      // Roman English / Roman Urdu cues (e.g. "kya", "hai", "banao", "kar skty", "yar", "acha", "samjhta", "mujhe")
+      const romanUrduMarkers = /\b(kya|hai|hain|ho|hun|hoon|tha|thi|the|kar|karo|karna|karni|krna|skty|sakte|sakti|banao|bana|likho|likh|batao|bata|samjho|samjhta|samjhti|mujhe|mjhe|tumhe|tmhe|ap|aap|mera|meri|mere|tumhara|yara|yar|bhai|dost|acha|achha|theek|thik|nahi|nhi|kyun|kyu|kab|kahan|kaise|ksay|aur|or|se|mein|me|ko|ka|ki|ke|liye|walay|wala|wali|salam|aoa)\b/i;
+      const englishMarkers = /\b(the|and|for|with|what|how|why|where|when|can|could|would|should|please|create|write|build|explain|generate|image|picture|code)\b/i;
+
+      const hasRomanUrdu = romanUrduMarkers.test(low);
+      const hasEnglish = englishMarkers.test(low);
+      if (hasRomanUrdu && !hasEnglish) return 'roman-urdu';
+      if (hasRomanUrdu && /\b(kar skty|banao|kya|hai|mujhe|yar|yara)\b/i.test(low)) return 'roman-urdu';
+
+      // Major Latin languages heuristics
+      if (/\b(hola|gracias|por favor|como|qué|que|hacer|codigo|código|imagen|ayuda|buenos|días)\b/i.test(low)) return 'es';
+      if (/\b(bonjour|merci|comment|pourquoi|faire|aide|image|code|salut|s'il vous plaît)\b/i.test(low)) return 'fr';
+      if (/\b(hallo|danke|bitte|wie|warum|machen|hilfe|bild|code|guten tag)\b/i.test(low)) return 'de';
+      if (/\b(merhaba|tesekkür|teşekkür|nasıl|neden|yap|yardım|resim|kod|selam)\b/i.test(low)) return 'tr';
+      if (/\b(olá|ola|obrigado|obrigada|como|fazer|ajuda|imagem|código)\b/i.test(low)) return 'pt';
+      if (/\b(ciao|grazie|come|perché|perche|fare|aiuto|immagine|codice)\b/i.test(low)) return 'it';
+
+      return hasRomanUrdu ? 'roman-urdu' : 'en';
+    }
+
+    function getActiveLangMeta(text = '') {
+      const code = detectLanguage(text);
+      return { code, ...(LANG_CATALOG[code] || LANG_CATALOG.en) };
+    }
 
     // Quick suggestion rows below hero input (inspired by reference layout)
     const HERO_SUGGESTIONS = [
@@ -773,39 +938,39 @@
         title: 'GitHub Pages Launch',
         desc: 'Fast checklist to publish a static site live.',
         prompt: 'Give me a clean step-by-step checklist to publish a static web app on GitHub Pages with custom domain tips.',
-      },
-      {
-        title: 'System Architecture',
-        desc: 'High-level design, data flow, and trade-offs.',
-        prompt: 'Design a clean architecture for a real-time chat app supporting search, history export, and offline cache.',
-      },
-      {
-        title: 'Quick Bug Fixer',
-        desc: 'Diagnose root causes fast and fix cleanly.',
-        prompt: 'What are the top 5 causes of memory leaks in single-page web apps and how do I prevent each one?',
-      },
-    ];
+    // Presets & Quick Rail Actions
+    function triggerAttachFile() {
+      document.getElementById('attach-file-input')?.click();
+    }
 
-    let appState = {
-      chats: [],
-      activeChatId: null,
-      cfg: { ...DEFAULT_CFG },
-      attachedFile: null, // { name, content }
-      isStreaming: false,
-      abortController: null,
-      streamInterval: null,
-      editingMsgId: null,
-      recognition: null,
-      isListening: false,
-    };
+    function openImageStudioModal(prefill = '') {
+      const modal = document.getElementById('image-studio-modal');
+      const inp = document.getElementById('img-studio-prompt');
+      if (inp && prefill) inp.value = prefill;
+      modal?.classList.remove('hidden');
+      modal?.classList.add('flex');
+      setTimeout(() => inp?.focus(), 40);
+    }
 
-    function makeChat(title = 'New Chat', messages = []) {
-      return {
-        id: 'qchat_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
-        title,
-        updatedAt: Date.now(),
-        messages,
-      };
+    function closeImageStudioModal() {
+      const modal = document.getElementById('image-studio-modal');
+      modal?.classList.add('hidden');
+      modal?.classList.remove('flex');
+    }
+
+    function submitImageStudioForm() {
+      const promptEl = document.getElementById('img-studio-prompt');
+      const styleEl = document.getElementById('img-studio-style');
+      const ratioEl = document.getElementById('img-studio-ratio');
+      const rawPrompt = (promptEl?.value || '').trim();
+      const style = styleEl?.value || 'cinematic';
+      const ratio = ratioEl?.value || '16:9';
+      closeImageStudioModal();
+      const finalPrompt = rawPrompt
+        ? `Generate an image (${style}, ${ratio}): ${rawPrompt}`
+        : `Generate an image (${style}, ${ratio}): glowing blue quartz crystal over obsidian horizon`;
+      if (promptEl) promptEl.value = '';
+      submitPrompt(finalPrompt);
     }
 
     function loadState() {
@@ -1281,7 +1446,8 @@
       }
 
       const rec = new SpeechRec();
-      rec.lang = 'en-US';
+      const detected = getActiveLangMeta(document.getElementById('quartz-input')?.value || '');
+      rec.lang = detected.speech || 'en-US';
       rec.interimResults = false;
       rec.maxAlternatives = 1;
       appState.recognition = rec;
@@ -1291,7 +1457,7 @@
       rec.onstart = () => {
         appState.isListening = true;
         btn?.classList.add('text-rose-400', 'voice-active');
-        toast('Listening... speak now', 'info');
+        toast(`Listening (${detected.badge})... speak now`, 'info');
       };
 
       rec.onresult = (event) => {
@@ -1328,6 +1494,7 @@
       const modal = document.getElementById('settings-modal');
       document.getElementById('cfg-user-name').value = appState.cfg.userName;
       document.getElementById('cfg-stream-speed').value = appState.cfg.streamSpeed;
+      document.getElementById('cfg-preferred-lang').value = appState.cfg.preferredLang || 'auto';
       document.getElementById('cfg-api-provider').value = appState.cfg.provider;
       document.getElementById('cfg-api-key').value = appState.cfg.apiKey;
       document.getElementById('cfg-system-prompt').value = appState.cfg.systemPrompt;
@@ -1357,6 +1524,7 @@
         ...appState.cfg,
         userName: (document.getElementById('cfg-user-name').value.trim() || 'Explorer').slice(0, 32),
         streamSpeed: document.getElementById('cfg-stream-speed').value,
+        preferredLang: document.getElementById('cfg-preferred-lang').value || 'auto',
         provider: document.getElementById('cfg-api-provider').value,
         apiKey: document.getElementById('cfg-api-key').value.trim(),
         systemPrompt: document.getElementById('cfg-system-prompt').value.trim() || DEFAULT_CFG.systemPrompt,
@@ -1543,25 +1711,326 @@
 
       const contextMsgs = chat.messages.slice(0, -1);
       const useCloud = appState.cfg.provider !== 'builtin' && Boolean(appState.cfg.apiKey.trim());
+      const lastUser = [...contextMsgs].reverse().find((m) => m.role === 'user');
+      const lastPrompt = (lastUser?.content || '').trim();
 
       try {
         let replyText = '';
-        if (useCloud && appState.cfg.provider === 'gemini') {
+        let imageData = null;
+
+        if (isImageGenerationRequest(lastPrompt)) {
+          const generated = await createRenderedImagePayload(lastPrompt, appState.abortController.signal);
+          replyText = generated.caption;
+          imageData = generated.image;
+        } else if (useCloud && appState.cfg.provider === 'gemini') {
           replyText = await callGeminiAPI(contextMsgs, appState.abortController.signal);
         } else if (useCloud && appState.cfg.provider === 'openai') {
           replyText = await callOpenAICompatAPI(contextMsgs, appState.abortController.signal);
         } else {
-          replyText = buildUltraFastQuartzReply(contextMsgs, appState.cfg.mode);
+          replyText = buildNaturalQuartzReply(contextMsgs, appState.cfg.mode);
         }
 
+        if (imageData) {
+          assistantMsg.image = imageData;
+        }
         await deliverReplyWithSpeed(assistantMsg, replyText);
       } catch (err) {
-        if (err.name === 'AbortError') {
-          if (!assistantMsg.content) assistantMsg.content = '_Stopped._';
-        } else {
-          assistantMsg.content = `**API Error:** ${esc(err.message || 'Request failed')}\n\nSwitch back to **Quartz Built-in Instant Engine** in Settings anytime.`;
-          toast('Cloud API error — check Settings', 'warn');
+    // Natural Multilingual Conversational Engine (Roman English, Urdu & English)
+    function isImageGenerationRequest(text) {
+      const s = String(text || '').toLowerCase().trim();
+      if (!s) return false;
+      const hasMediaNoun = /\b(pic|picture|photo|image|img|tasveer|drawing|art|illustration|poster|wallpaper|diagram|scene|logo)\b/i.test(s);
+      const hasGenVerb = /\b(generate|create|make|draw|render|banao|bana|banaye|banado|likh\s*kr\s*tasveer|dikhao|generate\s*kar|kar\s*skty|kar\s*sakte|kar\s*sakti|can\s+you)\b/i.test(s);
+      return (hasMediaNoun && hasGenVerb) || /^(generate image|draw|create image|pic banao|tasveer banao)\b/i.test(s);
+    }
+
+    function renderCanvasArtwork(promptText, styleHint = 'cinematic', ratio = '16:9') {
+      const dims = ratio === '1:1' ? [768, 768] : ratio === '4:3' ? [800, 600] : [960, 540];
+      const [w, h] = dims;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return '';
+
+      // Deterministic seed from prompt
+      let seed = 2166136261;
+      for (let i = 0; i < promptText.length; i++) {
+        seed ^= promptText.charCodeAt(i);
+        seed = Math.imul(seed, 16777619);
+      }
+      const rand = () => {
+        seed ^= seed << 13;
+        seed ^= seed >>> 17;
+        seed ^= seed << 5;
+        return ((seed >>> 0) % 10000) / 10000;
+      };
+
+      const pLow = promptText.toLowerCase();
+      const detectedStyle =
+        styleHint === 'diagram' || /\b(diagram|flow|architecture|chart)\b/i.test(pLow)
+          ? 'diagram'
+          : styleHint === 'cyberpunk' || /\b(neon|cyber|night|city|futuristic)\b/i.test(pLow)
+          ? 'cyberpunk'
+          : styleHint === 'geometric' || /\b(quartz|crystal|geometric|abstract)\b/i.test(pLow)
+          ? 'geometric'
+          : 'cinematic';
+
+      // Rich gradient sky / backdrop
+      const bg = ctx.createLinearGradient(0, 0, w, h);
+      if (detectedStyle === 'cyberpunk') {
+        bg.addColorStop(0, '#070b19');
+        bg.addColorStop(0.55, '#131d46');
+        bg.addColorStop(1, '#090c14');
+      } else if (detectedStyle === 'geometric') {
+        bg.addColorStop(0, '#0b1021');
+        bg.addColorStop(0.5, '#17285c');
+        bg.addColorStop(1, '#0b0d14');
+      } else if (detectedStyle === 'diagram') {
+        bg.addColorStop(0, '#0c1018');
+        bg.addColorStop(1, '#121826');
+      } else {
+        bg.addColorStop(0, '#091124');
+        bg.addColorStop(0.55, '#1c356b');
+        bg.addColorStop(1, '#2b1e4a');
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Ambient glow orb / sun / moon
+      const orbX = w * (0.28 + rand() * 0.44);
+      const orbY = h * (0.24 + rand() * 0.24);
+      const orbR = Math.min(w, h) * (0.14 + rand() * 0.1);
+      const orbGrad = ctx.createRadialGradient(orbX, orbY, orbR * 0.08, orbX, orbY, orbR * 2.2);
+      orbGrad.addColorStop(0, detectedStyle === 'cyberpunk' ? 'rgba(56,189,248,0.95)' : 'rgba(251,191,36,0.92)');
+      orbGrad.addColorStop(0.45, 'rgba(79,124,255,0.34)');
+      orbGrad.addColorStop(1, 'rgba(79,124,255,0)');
+      ctx.fillStyle = orbGrad;
+      ctx.beginPath();
+      ctx.arc(orbX, orbY, orbR * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle stars / particles
+      for (let i = 0; i < 65; i++) {
+        const sx = rand() * w;
+        const sy = rand() * h * 0.68;
+        const sr = 0.7 + rand() * 1.8;
+        ctx.fillStyle = `rgba(226, 232, 240, ${0.25 + rand() * 0.65})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (detectedStyle === 'diagram') {
+        // Clean node-and-arrow architecture diagram on canvas
+        const boxes = [
+          { x: w * 0.12, y: h * 0.36, label: 'User Prompt' },
+          { x: w * 0.41, y: h * 0.36, label: 'Quartz Engine' },
+          { x: w * 0.70, y: h * 0.36, label: 'Rich Output' },
+        ];
+        const bw = w * 0.18;
+        const bh = h * 0.24;
+        ctx.strokeStyle = '#60a5fa';
+        ctx.lineWidth = 2.5;
+        for (let i = 0; i < boxes.length - 1; i++) {
+          const x1 = boxes[i].x + bw;
+          const y1 = boxes[i].y + bh / 2;
+          const x2 = boxes[i + 1].x;
+          ctx.beginPath();
+          ctx.moveTo(x1 + 8, y1);
+          ctx.lineTo(x2 - 10, y1);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x2 - 18, y1 - 6);
+          ctx.lineTo(x2 - 8, y1);
+          ctx.lineTo(x2 - 18, y1 + 6);
+          ctx.stroke();
         }
+        boxes.forEach((b) => {
+          ctx.fillStyle = 'rgba(20, 27, 45, 0.92)';
+          ctx.fillRect(b.x, b.y, bw, bh);
+          ctx.strokeStyle = 'rgba(96, 165, 250, 0.65)';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(b.x, b.y, bw, bh);
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '600 16px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(b.label, b.x + bw / 2, b.y + bh / 2 + 5);
+        });
+      } else if (detectedStyle === 'geometric') {
+        // Faceted Quartz crystal centerpiece
+        const cx = w * 0.5;
+        const cy = h * 0.52;
+        const r = Math.min(w, h) * 0.25;
+        const top = [cx, cy - r * 1.15];
+        const right = [cx + r * 0.85, cy - r * 0.25];
+        const botRight = [cx + r * 0.65, cy + r * 0.95];
+        const botLeft = [cx - r * 0.65, cy + r * 0.95];
+        const left = [cx - r * 0.85, cy - r * 0.25];
+
+        const facets = [
+          { pts: [top, right, [cx, cy]], color: 'rgba(147, 197, 253, 0.78)' },
+          { pts: [top, [cx, cy], left], color: 'rgba(96, 165, 250, 0.85)' },
+          { pts: [right, botRight, [cx, cy]], color: 'rgba(56, 189, 248, 0.68)' },
+          { pts: [[cx, cy], botRight, botLeft], color: 'rgba(37, 99, 235, 0.76)' },
+          { pts: [left, [cx, cy], botLeft], color: 'rgba(59, 130, 246, 0.62)' },
+        ];
+        facets.forEach((f) => {
+          ctx.fillStyle = f.color;
+          ctx.beginPath();
+          f.pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.45)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        });
+      } else {
+        // Layered mountain peaks + horizon silhouette
+        const layers = [
+          { baseY: h * 0.68, amp: h * 0.14, color: '#141e38' },
+          { baseY: h * 0.78, amp: h * 0.11, color: '#0d1324' },
+          { baseY: h * 0.89, amp: h * 0.07, color: '#07090f' },
+        ];
+        layers.forEach((lyr, li) => {
+          ctx.fillStyle = lyr.color;
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          const steps = 8;
+          for (let i = 0; i <= steps; i++) {
+            const px = (w / steps) * i;
+            const peakOffset = (i % 2 === 0 ? -1 : 0.45) * lyr.amp * (0.65 + rand() * 0.55);
+            ctx.lineTo(px, lyr.baseY + peakOffset + li * 8);
+          }
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        // Subtle city lights on lower horizon if cyberpunk/city
+        if (detectedStyle === 'cyberpunk' || /\b(city|shehar|town)\b/i.test(pLow)) {
+          for (let i = 0; i < 36; i++) {
+            const bx = rand() * w;
+            const by = h * (0.72 + rand() * 0.18);
+            ctx.fillStyle = rand() > 0.5 ? 'rgba(56, 189, 248, 0.75)' : 'rgba(167, 139, 250, 0.7)';
+            ctx.fillRect(bx, by, 3, 6 + rand() * 14);
+          }
+        }
+      }
+
+      // Caption badge at bottom-left
+      const cleanLabel = promptText.replace(/^generate\s+(an?\s+)?(image|pic|picture|photo)\s*[:\-]?\s*/i, '').trim().slice(0, 64);
+      ctx.fillStyle = 'rgba(10, 12, 18, 0.68)';
+      ctx.fillRect(18, h - 46, Math.min(w - 36, Math.max(200, cleanLabel.length * 8 + 36)), 30);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '500 13px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`Quartz Studio · ${cleanLabel || 'Artwork'}`, 30, h - 26);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    async function createRenderedImagePayload(promptText, signal) {
+      const styleMatch = promptText.match(/\((cinematic|cyberpunk|geometric|diagram),\s*(16:9|1:1|4:3)\)/i);
+      const styleHint = styleMatch ? styleMatch[1].toLowerCase() : 'cinematic';
+      const ratio = styleMatch ? styleMatch[2] : '16:9';
+      const cleanSubject = promptText
+        .replace(/^generate\s+(an?\s+)?(image|pic|picture|photo|tasveer)\s*(\([^)]*\))?\s*[:\-]?\s*/i, '')
+        .replace(/\b(pic|picture|photo|image|tasveer|generate|kar\s*skty\s*ho|banao|bana\s*do)\b/gi, '')
+        .trim() || 'crystalline quartz landscape';
+
+      // Always produce an immediate, reliable HTML5 Canvas data URL first
+      const canvasUrl = renderCanvasArtwork(cleanSubject, styleHint, ratio);
+
+      // Try free Pollinations image URL with timeout/fallback so it never leaves a broken <img>
+      const encoded = encodeURIComponent(`${cleanSubject}, high detail, clean composition`);
+      const remoteUrl = `https://image.pollinations.ai/prompt/${encoded}?nologo=true&seed=${Math.abs(cleanSubject.length * 997)}`;
+
+      try {
+        const probe = await new Promise((resolve) => {
+          const testImg = new Image();
+          const timer = setTimeout(() => {
+            testImg.src = '';
+            resolve(false);
+          }, 2600);
+          if (signal) {
+            signal.addEventListener('abort', () => {
+              clearTimeout(timer);
+              resolve(false);
+            }, { once: true });
+          }
+          testImg.onload = () => {
+            clearTimeout(timer);
+            resolve(true);
+          };
+          testImg.onerror = () => {
+            clearTimeout(timer);
+            resolve(false);
+          };
+          testImg.src = remoteUrl;
+        });
+
+        if (probe) {
+          return {
+            src: remoteUrl,
+            fallbackSrc: canvasUrl,
+            prompt: cleanSubject,
+            caption: `Haan bilkul — maine **"${esc(cleanSubject)}"** ke liye image generate kar di hai:`,
+          };
+        }
+      } catch (_) {}
+
+      return {
+        src: canvasUrl,
+        fallbackSrc: canvasUrl,
+        prompt: cleanSubject,
+        caption: `Haan bilkul — maine **"${esc(cleanSubject)}"** ke liye rendered image tayyar kar di hai:`,
+      };
+    }
+
+    function buildNaturalQuartzReply(historyMsgs, mode) {
+      const lastUser = [...historyMsgs].reverse().find((m) => m.role === 'user');
+      const prompt = (lastUser?.content || '').trim();
+      const low = prompt.toLowerCase();
+      const user = appState.cfg.userName || 'Explorer';
+
+      // Greeting & casual check-in (Roman English, Urdu, English)
+      if (/^(hi|hello|hey|aoa|salam|assalam|assalamu\s*alaikum|yo|kya\s*haal|kia\s*haal)\b/i.test(low)) {
+        if (/\b(aoa|salam|assalam|kya\s*haal|kia\s*haal)\b/i.test(low)) {
+          return `Wa Alaikum Assalam **${user}**! Main bilkul fit hoon. Bataiye aaj kya banana ya seekhna hai?`;
+        }
+        return `Hey **${user}**! Great to see you. What are we building, solving, or exploring today?`;
+      }
+
+      if (/\b(kaise\s*ho|kaisa\s*hai|how\s+are\s+you|wassup|what'?s\s*up)\b/i.test(low)) {
+        return `Main bilkul ready aur fast chal raha hoon! Aap bataiye — kisi code mein help chahiye, koi sawal hai, ya koi image banwani hai?`;
+      }
+
+      if (/\b(thank|shukriya|meharbani|thnx|ty)\b/i.test(low)) {
+        return `Koi masla nahi **${user}**! Agar aur kuch chahiye to bas pooch lena.`;
+      }
+
+      // Capability / identity questions
+      if (/\b(kaun\s*ho|who\s+are\s+you|kya\s*kar\s*sakt|kya\s*kar\s*skt|features|kya\s*kuch\s*hai)\b/i.test(low)) {
+        return `Main **Quartz** hoon — aapka fast AI workspace.\n\n- **Smart Chat:** Roman English, Urdu, aur English mein natural jawab.\n- **Image Generation:** \`+\` menu ya seedha prompt se image banata hoon.\n- **Code & History:** Syntax-highlighted code, copy button, aur browser history save.`;
+      }
+
+      // Code / technical queries
+      if (mode === 'Code' || /\b(code|js|javascript|python|html|css|function|api|bug|sql|react|node|error|git|github)\b/i.test(low)) {
+        if (/\b(github|pages|deploy|host|publish|url|link)\b/i.test(low)) {
+          return `GitHub Pages par live karne ke liye:\n\n1. Repo ke root mein \`index.html\` rakhein.\n2. **Settings -> Pages** mein ja kar **Branch** \`main\` aur folder \`/ (root)\` select karein.\n3. **Save** ke baad \`https://<username>.github.io/<repo-name>/\` open karein.\n\nAgar page pehle se on tha to refresh kar ke dekhein — naya commit 1–2 minute mein live hota hai.`;
+        }
+        return `Iske liye ek saaf aur direct approach yeh hai:\n\n\`\`\`javascript\nfunction normalizeText(input) {\n  return String(input ?? '').trim().replace(/\\s+/g, ' ');\n}\n\`\`\`\n\nAgar aap apna exact code ya error paste kar dein to main usay seedha fix kar dunga.`;
+      }
+
+      // General questions ("what is", "kya hota hai", "kyun", "how", etc.)
+      if (/\b(kya\s*hai|kya\s*hota\s*hai|kyun|kaise|what\s+is|why|how\s+does)\b/i.test(low)) {
+        return `**${esc(prompt)}**\n\nIsko simple tarike se samjhein to har system ka kaam **input -> process -> output** par chalta hai. Aap is topic ka kaunsa hissa detail mein samajhna chahte hain — basic concept, real example, ya practical use?`;
+      }
+
+      // Conversational catch-all (natural, never robotic)
+      return `Maine aapki baat samajh li: **"${esc(prompt)}"**\n\nAgar aap isay aur clear karna chahte hain — jaise koi example, step-by-step guide, code snippet, ya image — to bas batayein, main usi hisaab se jawab deta hoon.`;
+    }
       } finally {
         assistantMsg.streaming = false;
         assistantMsg.timestamp = Date.now();
@@ -1620,6 +2089,8 @@
     async function callGeminiAPI(historyMsgs, signal) {
       const key = appState.cfg.apiKey.trim();
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+      const lastUserText = [...historyMsgs].reverse().find((m) => m.role === 'user')?.content || '';
+      const langMeta = getActiveLangMeta(lastUserText);
       const contents = historyMsgs.map((m) => ({
         role: m.role === 'assistant' ? 'model' : 'user',
         parts: [{ text: m.content }],
@@ -1630,7 +2101,11 @@
         signal,
         body: JSON.stringify({
           contents,
-          systemInstruction: { parts: [{ text: `${appState.cfg.systemPrompt} Current mode: ${appState.cfg.mode}.` }] },
+          systemInstruction: {
+            parts: [{
+              text: `${appState.cfg.systemPrompt} Mode: ${appState.cfg.mode}. Detected language/style: ${langMeta.name}. Reply fluently in the user's language and script (including Roman English/Roman Urdu when used).`,
+            }],
+          },
           generationConfig: { temperature: appState.cfg.mode === 'Code' ? 0.25 : 0.65 },
         }),
       });
@@ -1643,8 +2118,13 @@
 
     async function callOpenAICompatAPI(historyMsgs, signal) {
       const key = appState.cfg.apiKey.trim();
+      const lastUserText = [...historyMsgs].reverse().find((m) => m.role === 'user')?.content || '';
+      const langMeta = getActiveLangMeta(lastUserText);
       const messages = [
-        { role: 'system', content: `${appState.cfg.systemPrompt} Current mode: ${appState.cfg.mode}.` },
+        {
+          role: 'system',
+          content: `${appState.cfg.systemPrompt} Mode: ${appState.cfg.mode}. Detected language/style: ${langMeta.name}. Reply fluently in the user's language and script (including Roman English/Roman Urdu when used).`,
+        },
         ...historyMsgs.map((m) => ({ role: m.role, content: m.content })),
       ];
       const res = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -1667,30 +2147,126 @@
       return text;
     }
 
-    // Ultra-fast Built-in Quartz Intelligence Engine (Zero network delay)
+    // Ultra-fast Multilingual Built-in Quartz Intelligence Engine (Zero network delay)
     function buildUltraFastQuartzReply(historyMsgs, mode) {
       const lastUser = [...historyMsgs].reverse().find((m) => m.role === 'user');
       const prompt = (lastUser?.content || '').trim();
       const low = prompt.toLowerCase();
       const user = appState.cfg.userName || 'Explorer';
+      const lang = detectLanguage(prompt);
 
-      if (/^(hi|hello|hey|aoa|salam|assalam|yo)\b/i.test(low)) {
-        return `Hey **${user}** — **Quartz** is ready in **${mode}** mode.\n\nAsk me anything: code, architecture, step-by-step guides, or quick answers.`;
+      const isGreeting = /^(hi|hello|hey|aoa|salam|assalam|yo|namaste|hola|bonjour|hallo|merhaba|ciao|olá|ola|marhaba|salaam)\b/i.test(low) ||
+        /^(السلام علیکم|ہیلو|سلام|नमस्ते|مرحبا|こんにちは|안녕하세요|你好|привет)/i.test(prompt);
+
+      const isCode = mode === 'Code' || /\b(code|js|javascript|python|html|css|function|api|bug|sql|react|node|program|script)\b/i.test(low);
+      const isGithub = /\b(github|pages|deploy|host|publish|repo|repository)\b/i.test(low);
+
+      const localizedGreetings = {
+        'roman-urdu': `Salam **${user}**! **Quartz** **${mode}** mode mein bilkul tayyar hai.\n\nAap Roman English, Urdu, English ya kisi bhi language mein sawal pooch sakte hain — code, ideas, ya kisi bhi topic par.`,
+        ur: `السلام علیکم **${user}**! **Quartz** اس وقت **${mode}** موڈ میں تیار ہے۔\n\nآپ اردو، رومن انگلش، انگریزی یا کسی بھی زبان میں سوال پوچھ سکتے ہیں۔`,
+        ar: `مرحبًا **${user}**! **Quartz** جاهز الآن في وضع **${mode}**.\n\nاكتب سؤالك بأي لغة تريد وسأجيبك بسرعة ووضوح.`,
+        hi: `नमस्ते **${user}**! **Quartz** अभी **${mode}** मोड में तैयार है।\n\nआप हिंदी, इंग्लिश, रोमन या किसी भी भाषा में सवाल पूछ सकते हैं।`,
+        es: `¡Hola **${user}**! **Quartz** está listo en modo **${mode}**.\n\nPregúntame lo que necesites sobre código, ideas o cualquier tema.`,
+        fr: `Bonjour **${user}** ! **Quartz** est prêt en mode **${mode}**.\n\nPosez votre question sur le code, vos projets ou n'importe quel sujet.`,
+        de: `Hallo **${user}**! **Quartz** ist im **${mode}**-Modus bereit.\n\nStell mir gerne Fragen zu Code, Projekten oder jedem anderen Thema.`,
+        tr: `Merhaba **${user}**! **Quartz** şu an **${mode}** modunda hazır.\n\nKod, fikir veya herhangi bir konuda soru sorabilirsin.`,
+        zh: `你好 **${user}**！**Quartz** 已在 **${mode}** 模式下就绪。\n\n你可以用任何语言向我提问，包括代码、方案或日常问题。`,
+        ja: `こんにちは **${user}** さん！**Quartz** は **${mode}** モードで準備完了です。\n\nコードやアイデア、どんな質問でもお気軽にどうぞ。`,
+        ko: `안녕하세요 **${user}**님! **Quartz**가 **${mode}** 모드에서 준비되었습니다.\n\n코드, 아이디어, 궁금한 점을 편하게 물어보세요.`,
+        ru: `Привет, **${user}**! **Quartz** готов к работе в режиме **${mode}**.\n\nЗадавайте любой вопрос по коду, задачам или идеям.`,
+        pt: `Olá **${user}**! O **Quartz** está pronto no modo **${mode}**.\n\nPergunte qualquer coisa sobre código, projetos ou ideias.`,
+        it: `Ciao **${user}**! **Quartz** è pronto in modalità **${mode}**.\n\nChiedimi pure codice, spiegazioni o idee su qualsiasi argomento.`,
+        bn: `হ্যালো **${user}**! **Quartz** এখন **${mode}** মোডে প্রস্তুত।\n\nকোড, আইডিয়া বা যেকোনো বিষয়ে প্রশ্ন করতে পারেন।`,
+        pa: `ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ **${user}**! **Quartz** ਹੁਣ **${mode}** ਮੋਡ ਵਿੱਚ ਤਿਆਰ ਹੈ।\n\nਤੁਸੀਂ ਕਿਸੇ ਵੀ ਭਾਸ਼ਾ ਵਿੱਚ ਸਵਾਲ ਪੁੱਛ ਸਕਦੇ ਹੋ।`,
+        en: `Hey **${user}** — **Quartz** is ready in **${mode}** mode.\n\nAsk me in English, Roman English, Urdu, or any language you prefer.`,
+      };
+
+      if (isGreeting) {
+        return localizedGreetings[lang] || localizedGreetings.en;
       }
 
-      if (mode === 'Code' || /\b(code|js|javascript|python|html|css|function|api|bug|sql|react|node)\b/i.test(low)) {
-        return `Here is a fast, clean solution for **"${esc(prompt.slice(0, 72))}"**:\n\n\`\`\`javascript\n// Fast, resilient helper with clean error handling\nasync function runTask(fn, retries = 2) {\n  for (let attempt = 0; attempt <= retries; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt === retries) throw err;\n      await new Promise((r) => setTimeout(r, 120 * (attempt + 1)));\n    }\n  }\n}\n\`\`\`\n\n- **Why this works:** Retries transient failures cleanly without blocking UI.\n- Want a different language or full component? Tell me your exact stack.`;
+      if (isCode) {
+        const snippet = `// Fast, resilient helper with clean error handling\nasync function runTask(fn, retries = 2) {\n  for (let attempt = 0; attempt <= retries; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt === retries) throw err;\n      await new Promise((r) => setTimeout(r, 120 * (attempt + 1)));\n    }\n  }\n}`;
+        if (lang === 'roman-urdu') {
+          return `**"${esc(prompt.slice(0, 72))}"** ke liye yeh fast aur clean solution hai:\n\n\`\`\`javascript\n${snippet}\n\`\`\`\n\n- **Faida:** Temporary error aaye to bina UI freeze kiye retry karta hai.\n- Agar kisi aur language ya framework mein chahiye to bata dein.`;
+        }
+        if (lang === 'ur') {
+          return `**"${esc(prompt.slice(0, 72))}"** کے لیے یہ تیز اور صاف حل ہے:\n\n\`\`\`javascript\n${snippet}\n\`\`\`\n\n- **فائدہ:** عارضی خرابی کی صورت میں دوبارہ کوشش کرتا ہے۔\n- اگر کسی اور زبان یا فریم ورک میں کوڈ چاہیے تو ضرور بتائیں۔`;
+        }
+        return `Here is a fast, clean solution for **"${esc(prompt.slice(0, 72))}"**:\n\n\`\`\`javascript\n${snippet}\n\`\`\`\n\n- **Why this works:** Retries transient failures cleanly without blocking UI.\n- Want a different language or full component? Tell me your exact stack.`;
       }
 
-      if (/\b(github|pages|deploy|host|publish)\b/i.test(low)) {
-        return `### Ship Quartz on GitHub Pages in 60 Seconds\n\n1. Upload this single file as \`index.html\` in your GitHub repo root.\n2. Open **Settings -> Pages**.\n3. Set source to **Deploy from a branch** -> \`main\` / \`/ (root)\` -> **Save**.\n4. Open \`https://<your-username>.github.io/<repo>/\`.\n\nAll chat history and settings persist automatically in \`localStorage\`.`;
+      if (isGithub) {
+        if (lang === 'roman-urdu') {
+          return `### GitHub Pages Par Quartz Live Karne Ka Tarika\n\n1. Apni GitHub repository ke root mein yeh single file \`index.html\` ke naam se save/commit karein.\n2. Repo ke **Settings -> Pages** mein jayein.\n3. Source mein **Deploy from a branch** -> \`main\` aur \`/ (root)\` select kar ke **Save** dabayein.\n4. 1–2 minute baad \`https://<username>.github.io/<repo>/\` open karein.\n\nChat history aur settings browser ke \`localStorage\` mein save rehti hain.`;
+        }
+        if (lang === 'ur') {
+          return `### GitHub Pages پر Quartz لائیو کرنے کا طریقہ\n\n1. اپنی GitHub ریپوزٹری کے روٹ میں \`index.html\` محفوظ کریں۔\n2. **Settings -> Pages** میں جائیں۔\n3. **Deploy from a branch** میں \`main\` اور \`/ (root)\` منتخب کر کے **Save** کریں۔\n4. چند لمحوں بعد \`https://<username>.github.io/<repo>/\` کھولیں۔`;
+        }
+        return `### Ship Quartz on GitHub Pages in 60 Seconds\n\n1. Upload this single file as \`index.html\` in your GitHub repo root.\n2. Open **Settings -> Pages**.\n3. Set source to **Deploy from a branch** -> \`main\` / \`/ (root)\` -> **Save**.\n4. Open \`https://<your-username>.github.io/<repo>/\`.`;
+      }
+
+      const shortTopic = esc(prompt.slice(0, 120));
+
+      if (lang === 'roman-urdu') {
+        if (mode === 'Fast') {
+          return `**Quick Jawab (${user}):**\n\n- **Main baat:** *"${shortTopic}"* ko clear steps aur chote tasks mein baant kar foran execute karein.\n- **Agla step:** Agar is ki detail, example, ya code chahiye to bas bata dein.`;
+        }
+        return `### Quartz Detail (${mode} Mode)\n\n**Topic:** ${shortTopic}\n\n1. **Goal Clear Karein:** Sab se pehle exact output aur requirement set karein.\n2. **Simple Shuruat:** Pehle basic version banayein aur test karein.\n3. **Behtar Banayein:** Edge cases aur extra details add karein.`;
+      }
+
+      if (lang === 'ur') {
+        if (mode === 'Fast') {
+          return `**مختصر جواب (${user}):**\n\n- **اہم نکتہ:** *"${shortTopic}"* کو واضح اور آسان حصوں میں تقسیم کر کے فوراً عمل کریں۔\n- **اگلا قدم:** اگر مزید تفصیل یا مثال درکار ہو تو بتائیں۔`;
+        }
+        return `### Quartz تفصیل (${mode} موڈ)\n\n**موضوع:** ${shortTopic}\n\n1. **ہدف طے کریں:** مطلوبہ نتیجہ اور بنیادی ضرورت واضح کریں۔\n2. **سادہ آغاز:** پہلے بنیادی حصہ مکمل کریں۔\n3. **بہتری لائیں:** اضافی تفصیلات اور ممکنہ مسائل کا حل شامل کریں۔`;
+      }
+
+      if (lang === 'ar') {
+        return `**إجابة سريعة (${user}):**\n\n- **النقطة الأساسية:** قسّم *"${shortTopic}"* إلى خطوات واضحة ونفّذها بشكل مباشر.\n- **الخطوة التالية:** أخبرني إذا أردت مثالًا أو تفصيلًا إضافيًا.`;
+      }
+
+      if (lang === 'hi') {
+        return `**त्वरित उत्तर (${user}):**\n\n- **मुख्य बात:** *"${shortTopic}"* को स्पष्ट चरणों में बाँटकर तुरंत आगे बढ़ें।\n- **अगला कदम:** यदि आपको उदाहरण या विस्तार चाहिए तो बताएं।`;
+      }
+
+      if (lang === 'es') {
+        return `**Respuesta rápida (${user}):**\n\n- **Idea clave:** Divide *"${shortTopic}"* en pasos claros y ejecútalos de forma directa.\n- **Siguiente paso:** Dime si necesitas un ejemplo o más detalle.`;
+      }
+
+      if (lang === 'fr') {
+        return `**Réponse rapide (${user}):**\n\n- **Point clé :** Divisez *"${shortTopic}"* en étapes claires et avancez directement.\n- **Étape suivante :** Précisez si vous voulez un exemple ou plus de détails.`;
+      }
+
+      if (lang === 'de') {
+        return `**Kurze Antwort (${user}):**\n\n- **Kernaussage:** Zerlege *"${shortTopic}"* in klare Schritte und setze sie direkt um.\n- **Nächster Schritt:** Sag Bescheid, wenn du ein Beispiel oder mehr Details möchtest.`;
+      }
+
+      if (lang === 'tr') {
+        return `**Hızlı Yanıt (${user}):**\n\n- **Ana fikir:** *"${shortTopic}"* konusunu net adımlara bölüp hızlıca uygula.\n- **Sonraki adım:** Örnek veya daha fazla detay istersen yazabilirsin.`;
+      }
+
+      if (lang === 'zh') {
+        return `**快速回复（${user}）：**\n\n- **核心要点：** 将“${shortTopic}”拆分为清晰步骤并快速执行。\n- **下一步：** 如需示例或更深入的说明，请随时告诉我。`;
+      }
+
+      if (lang === 'ja') {
+        return `**クイック回答（${user}さん）：**\n\n- **ポイント：** 「${shortTopic}」を分かりやすい手順に分けて素早く進めましょう。\n- **次のステップ：** 具体例や詳しい解説が必要なら教えてください。`;
+      }
+
+      if (lang === 'ko') {
+        return `**빠른 답변 (${user}님):**\n\n- **핵심 요약:** "${shortTopic}" 내용을 명확한 단계로 나누어 빠르게 실행해 보세요.\n- **다음 단계:** 예시나 자세한 설명이 필요하면 말씀해 주세요.`;
+      }
+
+      if (lang === 'ru') {
+        return `**Быстрый ответ (${user}):**\n\n- **Главное:** Разбейте «${shortTopic}» на понятные шаги и выполните их по порядку.\n- **Следующий шаг:** Напишите, если нужен пример или подробный разбор.`;
       }
 
       if (mode === 'Fast') {
-        return `**Quick Answer (${user}):**\n\n- **Core takeaway:** Break *"${esc(prompt.slice(0, 95))}"* into clear inputs, fast execution, and verifiable output.\n- **Next move:** Share any specific constraint or example and I'll tailor it immediately.`;
+        return `**Quick Answer (${user}):**\n\n- **Core takeaway:** Break *"${shortTopic}"* into clear steps, execute cleanly, and verify the result.\n- **Next move:** Share any constraint or example if you want a deeper breakdown.`;
       }
 
-      return `### Quartz Breakdown (${mode} Mode)\n\n**Focus:** ${esc(prompt.slice(0, 150))}\n\n1. **Define the Target:** Lock down the exact input, output, and success criteria.\n2. **Build the Core Path:** Keep the happy path simple, fast, and easy to read.\n3. **Handle Edge Cases:** Add guardrails for empty states, invalid inputs, and errors.\n4. **Ship & Refine:** Test on desktop and mobile, then iterate from real usage.`;
+      return `### Quartz Breakdown (${mode} Mode)\n\n**Focus:** ${shortTopic}\n\n1. **Define the Target:** Clarify the exact input, output, and goal.\n2. **Build the Core Path:** Start with a clean, working solution.\n3. **Handle Edge Cases:** Add safeguards and refine details.`;
     }
 
     // Markdown & Code Renderer
@@ -2028,15 +2604,18 @@
           }
 
           // Assistant Quartz Message
+          const msgLang = getActiveLangMeta(m.content);
+          const isRtl = ['ur', 'ar'].includes(msgLang.code);
           return `
             <div class="flex flex-col items-start ${isTick ? '' : 'msg-anim'} group">
               <div class="flex items-center gap-2 mb-1.5 px-1">
                 <svg class="w-5 h-5 flex-shrink-0"><use href="#quartz-emblem"></use></svg>
                 <span class="text-xs font-semibold text-gray-200">Quartz</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-blue-500/15 text-blue-300 border border-blue-500/25 font-medium">${esc(msgLang.badge)}</span>
                 <span class="text-[11px] text-gray-500">${timeStr}</span>
               </div>
 
-              <div class="w-full rounded-2xl bg-quartzCard/75 border border-white/[0.06] px-4 py-3 text-sm text-gray-200 leading-relaxed break-words">
+              <div dir="${isRtl ? 'rtl' : 'ltr'}" class="w-full rounded-2xl bg-quartzCard/75 border border-white/[0.06] px-4 py-3 text-sm text-gray-200 leading-relaxed break-words">
                 ${
                   m.streaming && !m.content
                     ? `<span class="text-xs text-gray-400">Thinking...</span>`
