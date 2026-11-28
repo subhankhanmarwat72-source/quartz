@@ -1,149 +1,2087 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quartz</title>
+  <title>Quartz — Intelligent AI Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    // =========================================================================
-    // YAHAN APNA PASSWORD AUR GEMINI API KEY RAKHO:
-    const QUARTZ_PASSWORD = "subhan";
-    // =========================================================================
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            quartzBg: '#0e0f12',
+            quartzRail: '#111217',
+            quartzPill: '#1e1f24',
+            quartzHover: '#272930',
+            quartzCard: '#171920',
+            quartzBlue: '#3b6ef5',
+            quartzBlueGlow: '#4f7cff',
+          },
+          boxShadow: {
+            pill: '0 10px 34px -8px rgba(0, 0, 0, 0.72), inset 0 1px 0 0 rgba(255, 255, 255, 0.05)',
+            bluePill: '0 0 24px -3px rgba(59, 110, 245, 0.55)',
+          },
+        },
+      },
+    };
   </script>
   <style>
     :root {
-      --bg-60: #0E0C18;
-      --bg-sidebar: #090810;
-      --bg-card: #161326;
-      --bg-input: #121020;
-      --purple-30: #9B72F2;
-      --purple-glow: rgba(155, 114, 242, 0.24);
-      --mint-10: #4ADE99;
-      --mint-text: #06140D;
-      --text-main: #F5F3FF;
-      --text-dim: #9A93BD;
-      --border: rgba(155, 114, 242, 0.22);
-      --danger: #FB7185;
+      color-scheme: dark;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
 
+    html,
     body {
-      background: var(--bg-60);
-      color: var(--text-main);
-      min-height: 100vh;
+      height: 100%;
+      margin: 0;
+      background-color: #0e0f12;
+      color: #f3f4f6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
       overflow: hidden;
     }
 
-    .hidden { display: none !important; }
-
-    /* Password Screen */
-    #passwordScreen {
-      position: fixed;
-      inset: 0;
-      background: #08070E;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 9999;
+    /* Reference-inspired deep obsidian + subtle royal blue ambient radial glow */
+    .quartz-ambient {
+      background-color: #0e0f12;
+      background-image:
+        radial-gradient(ellipse 62% 48% at 52% 44%, rgba(34, 62, 148, 0.24), rgba(19, 31, 74, 0.11) 48%, transparent 75%),
+        radial-gradient(circle at 12% 10%, rgba(79, 124, 255, 0.07), transparent 34%),
+        radial-gradient(circle at 88% 88%, rgba(56, 189, 248, 0.05), transparent 36%);
     }
 
-    .pass-box {
-      width: 100%;
-      max-width: 380px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 28px;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75);
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.2);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.35);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--text-main);
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
-    .diamond {
-      width: 17px;
-      height: 17px;
-      border-radius: 5px;
-      background: linear-gradient(135deg, var(--purple-30), var(--mint-10));
-      transform: rotate(45deg);
+    .msg-anim {
+      animation: fadeSlideUp 0.16s ease-out forwards;
     }
 
-    .pass-box h2 {
-      font-size: 20px;
-      margin-top: 18px;
-      margin-bottom: 6px;
+    .quartz-code-wrap {
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: #090a0d;
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 10px 0;
     }
 
-    .pass-box p {
-      font-size: 13px;
-      color: var(--text-dim);
-      margin-bottom: 18px;
-      line-height: 1.5;
+    .quartz-inline-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85em;
+      background: rgba(79, 124, 255, 0.14);
+      color: #c7d7ff;
+      border: 1px solid rgba(79, 124, 255, 0.25);
+      padding: 1px 6px;
+      border-radius: 6px;
     }
 
-    .pass-input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-main);
-      font-size: 14px;
-      outline: none;
-      margin-bottom: 12px;
+    .tok-kw { color: #c084fc; }
+    .tok-str { color: #34d399; }
+    .tok-num { color: #fbbf24; }
+    .tok-fn { color: #60a5fa; }
+    .tok-cm { color: #6b7280; font-style: italic; }
+
+    @keyframes voicePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(244, 63, 94, 0); }
+    }
+    .voice-active {
+      animation: voicePulse 1.3s infinite;
+    }
+  </style>
+</head>
+<body class="quartz-ambient text-gray-100 selection:bg-blue-500/30 selection:text-blue-200">
+  <!-- Reusable Geometric Crystalline Quartz SVG Emblem Symbol -->
+  <svg class="hidden" aria-hidden="true">
+    <symbol id="quartz-emblem" viewBox="0 0 32 32">
+      <defs>
+        <linearGradient id="qGradTop" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#8ab4ff" />
+          <stop offset="100%" stop-color="#4f7cff" />
+        </linearGradient>
+        <linearGradient id="qGradLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#4f7cff" />
+          <stop offset="100%" stop-color="#2b4ec2" />
+        </linearGradient>
+        <linearGradient id="qGradRight" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#38bdf8" />
+          <stop offset="100%" stop-color="#3b6ef5" />
+        </linearGradient>
+      </defs>
+      <!-- Hexagonal crystalline Quartz facet emblem -->
+      <polygon points="16,2 27,8.5 27,23.5 16,30 5,23.5 5,8.5" fill="#141824" stroke="rgba(138,180,255,0.35)" stroke-width="1.2" />
+      <polygon points="16,5 25,10 16,15 7,10" fill="url(#qGradTop)" />
+      <polygon points="7,10 16,15 16,27 7,22" fill="url(#qGradLeft)" />
+      <polygon points="25,10 16,15 16,27 25,22" fill="url(#qGradRight)" />
+      <polygon points="16,10.5 20.5,15 16,19.5 11.5,15" fill="#eef4ff" opacity="0.92" />
+    </symbol>
+  </svg>
+
+  <!-- Root App Shell -->
+  <div id="app" class="flex h-screen w-full overflow-hidden relative">
+
+    <!-- Backdrop for Mobile or Slide-over History/Tools Drawer -->
+    <div
+      id="drawer-backdrop"
+      onclick="closeDrawer()"
+      class="fixed inset-0 z-30 bg-black/65 backdrop-blur-xs hidden transition-opacity"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Left Icon Rail (Desktop & Mobile) -->
+    <nav
+      aria-label="Primary Quartz Navigation"
+      class="w-14 sm:w-16 flex-shrink-0 bg-quartzRail/95 border-r border-white/[0.06] flex flex-col items-center justify-between py-3.5 z-40 select-none"
+    >
+      <!-- Top Logo + Main Rail Icons -->
+      <div class="flex flex-col items-center gap-3 w-full">
+        <!-- Quartz Logo Button -->
+        <button
+          type="button"
+          onclick="goHomeOrNewChat()"
+          class="w-10 h-10 rounded-xl flex items-center justify-center hover:bg-white/[0.06] transition group relative"
+          title="Quartz AI — Home"
+        >
+          <svg class="w-7 h-7 transition-transform duration-200 group-hover:scale-105">
+            <use href="#quartz-emblem"></use>
+          </svg>
+        </button>
+
+        <!-- New Chat Icon -->
+        <button
+          type="button"
+          onclick="createNewChat(true)"
+          class="w-9 h-9 rounded-full flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/[0.08] transition"
+          title="New Chat"
+          aria-label="New Chat"
+        >
+          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </button>
+
+        <!-- Search Chats -->
+        <button
+          type="button"
+          onclick="openHistoryDrawer('search')"
+          class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/[0.07] transition"
+          title="Search Chat History"
+          aria-label="Search Chat History"
+        >
+          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+        </button>
+
+        <!-- Presets / Prompts Grid -->
+        <button
+          type="button"
+          onclick="openPresetsModal()"
+          class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/[0.07] transition"
+          title="Quick Prompt Presets"
+          aria-label="Quick Prompt Presets"
+        >
+          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+        </button>
+
+        <!-- Code & Studio Quick Helper -->
+        <button
+          type="button"
+          onclick="quickCodePrompt()"
+          class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/[0.07] transition"
+          title="Code & Architecture Mode"
+          aria-label="Code and Architecture Mode"
+        >
+          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </button>
+
+        <!-- Chat History Drawer Trigger -->
+        <button
+          type="button"
+          onclick="openHistoryDrawer('history')"
+          class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/[0.07] transition relative"
+          title="Chat History"
+          aria-label="Chat History"
+        >
+          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="history-count-dot" class="hidden w-1.5 h-1.5 rounded-full bg-blue-400 absolute top-1.5 right-1.5"></span>
+        </button>
+
+        <!-- Learning / Guide Mode -->
+        <button
+          type="button"
+          onclick="quickLearnPrompt()"
+          class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/[0.07] transition"
+          title="Step-by-Step Guide"
+          aria-label="Step-by-Step Guide"
+        >
+          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Bottom Settings + User Avatar -->
+      <div class="flex flex-col items-center gap-3 w-full">
+        <button
+          type="button"
+          onclick="openSettingsModal()"
+          class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/[0.07] transition"
+          title="Settings & API Key"
+          aria-label="Settings and API Key"
+        >
+          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          onclick="openSettingsModal()"
+          id="user-avatar-btn"
+          class="w-8 h-8 rounded-full bg-purple-600/90 hover:bg-purple-500 text-white text-xs font-semibold flex items-center justify-center shadow-sm transition cursor-pointer"
+          title="Profile & Settings"
+        >
+          Q
+        </button>
+      </div>
+    </nav>
+
+    <!-- Slide-over Chat History Drawer -->
+    <aside
+      id="history-drawer"
+      class="fixed inset-y-0 left-14 sm:left-16 z-40 w-[80vw] max-w-[320px] bg-quartzRail/98 backdrop-blur-xl border-r border-white/[0.08] flex flex-col transform -translate-x-[130%] transition-transform duration-200 ease-out shadow-2xl"
+    >
+      <div class="p-3.5 border-b border-white/[0.07] space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-semibold text-white">Chat History</span>
+            <span id="drawer-chat-count" class="text-[11px] px-2 py-0.5 rounded-full bg-white/[0.07] text-gray-300">0</span>
+          </div>
+          <button
+            type="button"
+            onclick="closeDrawer()"
+            class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/[0.07] transition"
+            aria-label="Close history drawer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onclick="createNewChat(true); closeDrawer();"
+          class="w-full py-2 px-3 rounded-xl bg-quartzPill hover:bg-quartzHover border border-white/[0.08] text-xs font-medium text-white flex items-center justify-center gap-1.5 transition"
+        >
+          <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>New Conversation</span>
+        </button>
+
+        <div class="relative">
+          <svg class="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+          <input
+            id="history-search-input"
+            type="text"
+            oninput="renderHistoryList()"
+            placeholder="Search saved chats..."
+            class="w-full bg-quartzPill border border-white/[0.07] focus:border-blue-500/60 rounded-xl pl-8 pr-7 py-1.5 text-xs text-white placeholder-gray-500 outline-none"
+          />
+          <button
+            id="history-clear-search"
+            type="button"
+            onclick="clearHistorySearch()"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-0.5"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="history-list-container" class="flex-1 overflow-y-auto p-2.5 space-y-1">
+        <!-- Populated via JS -->
+      </div>
+
+      <div class="p-3 border-t border-white/[0.07] grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onclick="exportHistoryJSON()"
+          class="py-2 px-2.5 rounded-xl bg-quartzPill hover:bg-quartzHover border border-white/[0.07] text-xs font-medium text-gray-200 transition"
+        >
+          Export JSON
+        </button>
+        <button
+          type="button"
+          onclick="triggerImportJSON()"
+          class="py-2 px-2.5 rounded-xl bg-quartzPill hover:bg-quartzHover border border-white/[0.07] text-xs font-medium text-gray-200 transition"
+        >
+          Import JSON
+        </button>
+        <input id="import-json-file" type="file" accept=".json,application/json" onchange="handleImportJSON(event)" class="hidden" />
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0 h-full relative">
+      <!-- Top Bar (Reference Screenshot inspired: clean dark top-right controls) -->
+      <header class="h-14 flex-shrink-0 px-4 sm:px-6 flex items-center justify-between z-20">
+        <!-- Left Active Title (visible when in a chat or renamed) -->
+        <div class="flex items-center gap-2 min-w-0">
+          <button
+            id="active-title-btn"
+            type="button"
+            onclick="promptRenameActiveChat()"
+            class="hidden items-center gap-1.5 px-2.5 py-1 rounded-xl hover:bg-white/[0.06] text-xs sm:text-sm font-medium text-gray-200 truncate transition"
+            title="Click to rename conversation"
+          >
+            <span id="active-chat-label" class="truncate max-w-[180px] sm:max-w-xs"></span>
+            <svg class="w-3.5 h-3.5 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Top-Right Controls: "Export / Share" pill, glowing "Quartz Pro" / "API Mode" blue pill, New Chat icon -->
+        <div class="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
+          <button
+            type="button"
+            onclick="exportHistoryJSON()"
+            class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-quartzPill hover:bg-quartzHover border border-white/[0.08] text-xs font-medium text-gray-200 transition"
+          >
+            <svg class="w-3.5 h-3.5 text-gray-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+            </svg>
+            <span>Save Chats</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="openSettingsModal()"
+            id="top-mode-pill"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-quartzBlue hover:bg-quartzBlueGlow text-white text-xs font-medium shadow-bluePill transition cursor-pointer"
+            title="Configure API Key & Speed"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z" />
+            </svg>
+            <span id="top-mode-label">Quartz Fast</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="createNewChat(true)"
+            class="w-8 h-8 rounded-full flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/[0.08] transition"
+            title="Start New Chat"
+            aria-label="Start New Chat"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Toast Container (Non-blocking alerts) -->
+      <div id="toast-box" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs"></div>
+
+      <!-- Center Workspace (Hero when empty, Conversation stream when active) -->
+      <main id="workspace-scroll" class="flex-1 overflow-y-auto px-4 sm:px-6 flex flex-col">
+        <div id="workspace-inner" class="w-full max-w-[740px] mx-auto flex-1 flex flex-col justify-center py-4">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </main>
+
+      <!-- Sticky Bottom Composer (Shown once messages exist in active chat) -->
+      <div id="bottom-composer-dock" class="hidden flex-shrink-0 px-4 sm:px-6 pb-4 pt-2 z-20">
+        <div id="bottom-composer-slot" class="w-full max-w-[740px] mx-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Pill Composer Template (Moved cleanly between Hero & Bottom Dock) -->
+  <template id="composer-template">
+    <div class="w-full">
+      <!-- Attached File / Template Banner -->
+      <div id="attachment-banner" class="hidden mb-2 px-3.5 py-2 rounded-2xl bg-quartzPill/95 border border-white/[0.08] flex items-center justify-between text-xs text-gray-200">
+        <div class="flex items-center gap-2 truncate">
+          <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+          </svg>
+          <span id="attachment-label" class="truncate"></span>
+        </div>
+        <button type="button" onclick="clearAttachment()" class="text-gray-400 hover:text-white ml-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Wide Rounded Pill Input Bar ("Ask Quartz") -->
+      <div class="relative rounded-[28px] bg-quartzPill border border-white/[0.07] focus-within:border-white/[0.16] shadow-pill px-3 sm:px-4 py-2.5 transition">
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <!-- "+" Add / Upload / Prompt Menu Button -->
+          <div class="relative flex-shrink-0">
+            <button
+              type="button"
+              onclick="togglePlusMenu(event)"
+              class="w-9 h-9 rounded-full flex items-center justify-center text-gray-200 hover:bg-white/[0.08] transition"
+              title="Add file or prompt template"
+              aria-label="Add file or prompt template"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+            </button>
+
+            <!-- Plus Popover Menu -->
+            <div
+              id="plus-popover"
+              class="hidden absolute bottom-12 left-0 w-56 rounded-2xl bg-quartzCard border border-white/[0.1] shadow-2xl p-1.5 z-40 text-xs"
+            >
+              <button
+                type="button"
+                onclick="triggerAttachFile(); hidePlusMenu();"
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-gray-200 hover:bg-white/[0.08] transition text-left"
+              >
+                <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                </svg>
+                <span>Attach text / code / JSON</span>
+              </button>
+              <button
+                type="button"
+                onclick="hidePlusMenu(); openPresetsModal();"
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-gray-200 hover:bg-white/[0.08] transition text-left"
+              >
+                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span>Insert prompt preset</span>
+              </button>
+            </div>
+            <input id="attach-file-input" type="file" accept=".txt,.md,.json,.js,.ts,.py,.html,.css,.csv,.log" onchange="handleAttachedFile(event)" class="hidden" />
+          </div>
+
+          <!-- Textarea ("Ask Quartz") -->
+          <textarea
+            id="quartz-input"
+            rows="1"
+            onkeydown="onInputKeydown(event)"
+            oninput="autoGrowInput(this)"
+            placeholder="Ask Quartz"
+            class="flex-1 bg-transparent text-sm sm:text-[15px] text-gray-100 placeholder-gray-400 outline-none resize-none max-h-36 py-1.5 leading-snug"
+          ></textarea>
+
+          <!-- Right Controls: Mode Selector Pill + Mic + Send/Stop -->
+          <div class="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
+            <!-- Mode Pill ("Fast" / "Auto" / "Deep" / "Code") -->
+            <div class="relative">
+              <button
+                type="button"
+                onclick="toggleModeMenu(event)"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full hover:bg-white/[0.08] text-xs font-medium text-gray-200 transition"
+                title="Select response mode"
+              >
+                <span id="current-mode-label">Fast</span>
+                <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              <div
+                id="mode-popover"
+                class="hidden absolute bottom-11 right-0 w-44 rounded-2xl bg-quartzCard border border-white/[0.1] shadow-2xl p-1.5 z-40 text-xs"
+              >
+                <button type="button" onclick="selectResponseMode('Fast')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/[0.08] text-gray-200 flex flex-col">
+                  <span class="font-medium text-white">Fast</span>
+                  <span class="text-[10px] text-gray-400">Ultra-quick &amp; crisp replies</span>
+                </button>
+                <button type="button" onclick="selectResponseMode('Auto')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/[0.08] text-gray-200 flex flex-col">
+                  <span class="font-medium text-white">Auto</span>
+                  <span class="text-[10px] text-gray-400">Balanced depth &amp; speed</span>
+                </button>
+                <button type="button" onclick="selectResponseMode('Deep')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/[0.08] text-gray-200 flex flex-col">
+                  <span class="font-medium text-white">Deep</span>
+                  <span class="text-[10px] text-gray-400">Structured &amp; detailed breakdown</span>
+                </button>
+                <button type="button" onclick="selectResponseMode('Code')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/[0.08] text-gray-200 flex flex-col">
+                  <span class="font-medium text-white">Code</span>
+                  <span class="text-[10px] text-gray-400">Engineering &amp; runnable snippets</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Voice Input Button -->
+            <button
+              id="voice-btn"
+              type="button"
+              onclick="toggleVoiceInput()"
+              class="w-9 h-9 rounded-full flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/[0.08] transition"
+              title="Voice input"
+              aria-label="Voice input"
+            >
+              <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8" />
+              </svg>
+            </button>
+
+            <!-- Stop Button (when streaming) -->
+            <button
+              id="stop-stream-btn"
+              type="button"
+              onclick="stopStreaming()"
+              class="hidden w-9 h-9 rounded-full items-center justify-center bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 transition"
+              title="Stop generating"
+              aria-label="Stop generating"
+            >
+              <span class="w-3 h-3 rounded-xs bg-rose-400"></span>
+            </button>
+
+            <!-- Send Button -->
+            <button
+              id="send-prompt-btn"
+              type="button"
+              onclick="submitPrompt()"
+              class="w-9 h-9 rounded-full flex items-center justify-center bg-quartzBlue hover:bg-quartzBlueGlow text-white shadow-bluePill transition active:scale-95"
+              title="Send message"
+              aria-label="Send message"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- Presets Modal -->
+  <div id="presets-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+    <div class="w-full max-w-lg rounded-2xl bg-quartzRail border border-white/[0.1] shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5"><use href="#quartz-emblem"></use></svg>
+          <h3 class="text-sm font-semibold text-white">Quartz Prompt Presets</h3>
+        </div>
+        <button type="button" onclick="closePresetsModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/[0.07]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="presets-list" class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[70vh] overflow-y-auto">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+    <div class="w-full max-w-lg rounded-2xl bg-quartzRail border border-white/[0.1] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5"><use href="#quartz-emblem"></use></svg>
+          <div>
+            <h3 class="text-sm font-semibold text-white">Quartz Settings</h3>
+            <p class="text-[11px] text-gray-400">Speed, API provider &amp; assistant preferences</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/[0.07]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-sm">
+        <div id="settings-engine-info" class="p-3 rounded-xl border text-xs leading-relaxed"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="cfg-user-name" class="block text-xs font-medium text-gray-300 mb-1">Your Name</label>
+            <input id="cfg-user-name" type="text" maxlength="32" class="w-full bg-quartzPill border border-white/[0.09] focus:border-blue-500 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label for="cfg-stream-speed" class="block text-xs font-medium text-gray-300 mb-1">Reply Speed</label>
+            <select id="cfg-stream-speed" class="w-full bg-quartzPill border border-white/[0.09] focus:border-blue-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
+              <option value="instant">Instant (Zero Delay)</option>
+              <option value="ultra">Ultra-Fast Stream (Default)</option>
+              <option value="smooth">Smooth Stream</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="cfg-api-provider" class="block text-xs font-medium text-gray-300 mb-1">Cloud API Provider (Optional)</label>
+          <select id="cfg-api-provider" class="w-full bg-quartzPill border border-white/[0.09] focus:border-blue-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
+            <option value="builtin">Quartz Built-in Instant Engine (No Key Needed)</option>
+            <option value="gemini">Google Gemini (gemini-2.5-flash)</option>
+            <option value="openai">OpenAI-Compatible API (gpt-4o-mini)</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="cfg-api-key" class="text-xs font-medium text-gray-300">API Key</label>
+            <button type="button" onclick="document.getElementById('cfg-api-key').value=''" class="text-[11px] text-rose-400 hover:text-rose-300">Clear</button>
+          </div>
+          <input
+            id="cfg-api-key"
+            type="password"
+            placeholder="Paste API key if using Gemini or OpenAI-compatible endpoint"
+            class="w-full bg-quartzPill border border-white/[0.09] focus:border-blue-500 rounded-xl px-3 py-2 text-sm text-white font-mono outline-none"
+          />
+          <p class="text-[11px] text-gray-500 mt-1">Saved locally in your browser via <code class="text-gray-400">localStorage</code>.</p>
+        </div>
+
+        <div>
+          <label for="cfg-system-prompt" class="block text-xs font-medium text-gray-300 mb-1">System Instructions</label>
+          <textarea
+            id="cfg-system-prompt"
+            rows="2"
+            class="w-full bg-quartzPill border border-white/[0.09] focus:border-blue-500 rounded-xl p-2.5 text-xs sm:text-sm text-white outline-none resize-none"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-white/[0.08] bg-black/25 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-gray-300 hover:text-white hover:bg-white/[0.07]">
+          Cancel
+        </button>
+        <button type="button" onclick="saveSettingsModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-quartzBlue hover:bg-quartzBlueGlow text-white shadow-bluePill">
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Dialog Modal (Rename / Delete) -->
+  <div id="custom-dialog" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-2xl bg-quartzRail border border-white/[0.1] shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/[0.08]">
+        <h3 id="cd-title" class="text-sm font-semibold text-white"></h3>
+        <p id="cd-desc" class="text-xs text-gray-400 mt-1"></p>
+      </div>
+      <div class="p-5">
+        <input id="cd-input" type="text" class="hidden w-full bg-quartzPill border border-white/[0.1] focus:border-blue-500 rounded-xl px-3.5 py-2 text-sm text-white outline-none" />
+      </div>
+      <div class="px-5 py-3 border-t border-white/[0.08] bg-black/20 flex justify-end gap-2">
+        <button id="cd-cancel" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-medium text-gray-300 hover:text-white hover:bg-white/[0.07]">Cancel</button>
+        <button id="cd-confirm" type="button" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-quartzBlue hover:bg-quartzBlueGlow text-white">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       QUARTZ AI — ULTRA-FAST CLIENT APP (GITHUB PAGES READY)
+       ========================================================================= */
+
+    const KEYS = {
+      CHATS: 'quartz_ai_chats_v1',
+      ACTIVE: 'quartz_ai_active_v1',
+      SETTINGS: 'quartz_ai_settings_v1',
+    };
+
+    const DEFAULT_CFG = {
+      userName: 'Explorer',
+      mode: 'Fast', // 'Fast' | 'Auto' | 'Deep' | 'Code'
+      streamSpeed: 'ultra', // 'instant' | 'ultra' | 'smooth'
+      provider: 'builtin', // 'builtin' | 'gemini' | 'openai'
+      apiKey: '',
+      systemPrompt: 'You are Quartz, an ultra-fast, sharp, and helpful AI assistant. Give clear, high-signal answers.',
+    };
+
+    // Quick suggestion rows below hero input (inspired by reference layout)
+    const HERO_SUGGESTIONS = [
+      {
+        icon: 'paperclip',
+        text: 'Summarize project notes & action items',
+        prompt: 'Give me a crisp framework to summarize rough project notes into clear action items and owners.',
+      },
+      {
+        icon: 'book',
+        text: 'Explain a complex topic in plain English',
+        prompt: 'Explain how HTTPS, TLS encryption, and DNS work together in simple, clear terms.',
+      },
+      {
+        icon: 'timer',
+        text: 'Build a fast 15-minute focus sprint',
+        prompt: 'Create a practical 15-minute deep work sprint plan for coding or studying without distractions.',
+      },
+    ];
+
+    const PRESET_TEMPLATES = [
+      {
+        title: 'Clean Code & Review',
+        desc: 'Write modular, bug-free code with edge cases handled.',
+        prompt: 'Write a clean, well-commented JavaScript utility for deep-cloning objects safely and handling circular references.',
+      },
+      {
+        title: 'GitHub Pages Launch',
+        desc: 'Fast checklist to publish a static site live.',
+        prompt: 'Give me a clean step-by-step checklist to publish a static web app on GitHub Pages with custom domain tips.',
+      },
+      {
+        title: 'System Architecture',
+        desc: 'High-level design, data flow, and trade-offs.',
+        prompt: 'Design a clean architecture for a real-time chat app supporting search, history export, and offline cache.',
+      },
+      {
+        title: 'Quick Bug Fixer',
+        desc: 'Diagnose root causes fast and fix cleanly.',
+        prompt: 'What are the top 5 causes of memory leaks in single-page web apps and how do I prevent each one?',
+      },
+    ];
+
+    let appState = {
+      chats: [],
+      activeChatId: null,
+      cfg: { ...DEFAULT_CFG },
+      attachedFile: null, // { name, content }
+      isStreaming: false,
+      abortController: null,
+      streamInterval: null,
+      editingMsgId: null,
+      recognition: null,
+      isListening: false,
+    };
+
+    function makeChat(title = 'New Chat', messages = []) {
+      return {
+        id: 'qchat_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+        title,
+        updatedAt: Date.now(),
+        messages,
+      };
     }
 
-    .pass-input:focus {
-      border-color: var(--purple-30);
-      box-shadow: 0 0 0 3px var(--purple-glow);
+    function loadState() {
+      try {
+        const rawCfg = JSON.parse(localStorage.getItem(KEYS.SETTINGS) || 'null');
+        if (rawCfg && typeof rawCfg === 'object') {
+          appState.cfg = { ...DEFAULT_CFG, ...rawCfg };
+        }
+      } catch (_) {
+        appState.cfg = { ...DEFAULT_CFG };
+      }
+
+      try {
+        const rawChats = JSON.parse(localStorage.getItem(KEYS.CHATS) || 'null');
+        if (Array.isArray(rawChats) && rawChats.length > 0) {
+          appState.chats = rawChats;
+        }
+      } catch (_) {
+        appState.chats = [];
+      }
+
+      // Start on a clean hero chat if needed, while keeping all past history in drawer
+      if (appState.chats.length === 0) {
+        const c = makeChat('New Chat', []);
+        appState.chats = [c];
+        appState.activeChatId = c.id;
+      } else {
+        const savedActive = localStorage.getItem(KEYS.ACTIVE);
+        const found = appState.chats.find((c) => c.id === savedActive);
+        appState.activeChatId = found ? found.id : appState.chats[0].id;
+      }
     }
 
-    .pass-btn {
-      width: 100%;
-      padding: 12px;
-      border-radius: 11px;
-      border: none;
-      background: var(--mint-10);
-      color: var(--mint-text);
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
+    function persistState() {
+      try {
+        localStorage.setItem(KEYS.CHATS, JSON.stringify(appState.chats));
+        localStorage.setItem(KEYS.ACTIVE, appState.activeChatId || '');
+        localStorage.setItem(KEYS.SETTINGS, JSON.stringify(appState.cfg));
+      } catch (_) {
+        toast('Browser storage full. Export chats as JSON.', 'warn');
+      }
     }
 
-    #passError {
-      color: var(--danger);
-      font-size: 12px;
-      margin-top: 10px;
-      min-height: 16px;
+    function activeChat() {
+      return appState.chats.find((c) => c.id === appState.activeChatId) || appState.chats[0];
     }
 
-    /* Main Workspace */
-    #mainApp {
-      display: flex;
-      height: 100vh;
-      width: 100vw;
+    function toast(msg, kind = 'info') {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      const styles = {
+        info: 'bg-quartzCard/95 border-blue-500/40 text-gray-100',
+        success: 'bg-emerald-950/90 border-emerald-500/40 text-emerald-100',
+        warn: 'bg-amber-950/90 border-amber-500/40 text-amber-100',
+        error: 'bg-rose-950/90 border-rose-500/40 text-rose-100',
+      };
+      const el = document.createElement('div');
+      el.className = `msg-anim pointer-events-auto px-3.5 py-2 rounded-xl border text-xs font-medium shadow-xl backdrop-blur-md ${styles[kind] || styles.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.18s ease';
+        setTimeout(() => el.remove(), 190);
+      }, 2200);
     }
 
-    .sidebar {
-      width: 265px;
-      background: var(--bg-sidebar);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      padding: 16px 14px;
-      gap: 14px;
-      flex-shrink: 0;
+    // Drawer & Popover Controls
+    function openHistoryDrawer(focusMode = 'history') {
+      const drawer = document.getElementById('history-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      renderHistoryList();
+      drawer.classList.remove('-translate-x-[130%]');
+      drawer.classList.add('translate-x-0');
+      backdrop.classList.remove('hidden');
+      if (focusMode === 'search') {
+        setTimeout(() => document.getElementById('history-search-input')?.focus(), 60);
+      }
     }
+
+    function closeDrawer() {
+      const drawer = document.getElementById('history-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      drawer.classList.add('-translate-x-[130%]');
+      drawer.classList.remove('translate-x-0');
+      backdrop.classList.add('hidden');
+      hidePopovers();
+    }
+
+    function hidePopovers() {
+      document.getElementById('plus-popover')?.classList.add('hidden');
+      document.getElementById('mode-popover')?.classList.add('hidden');
+    }
+
+    function togglePlusMenu(e) {
+      e.stopPropagation();
+      const plus = document.getElementById('plus-popover');
+      const mode = document.getElementById('mode-popover');
+      mode?.classList.add('hidden');
+      plus?.classList.toggle('hidden');
+    }
+
+    function toggleModeMenu(e) {
+      e.stopPropagation();
+      const plus = document.getElementById('plus-popover');
+      const mode = document.getElementById('mode-popover');
+      plus?.classList.add('hidden');
+      mode?.classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', () => hidePopovers());
+
+    function selectResponseMode(mode) {
+      appState.cfg.mode = mode;
+      persistState();
+      hidePopovers();
+      updateModeLabels();
+      toast(`Mode set to ${mode}`, 'info');
+    }
+
+    function updateModeLabels() {
+      const modeLabel = document.getElementById('current-mode-label');
+      const topLabel = document.getElementById('top-mode-label');
+      if (modeLabel) modeLabel.textContent = appState.cfg.mode;
+      if (topLabel) {
+        const usingCloud = appState.cfg.provider !== 'builtin' && appState.cfg.apiKey.trim();
+        topLabel.textContent = usingCloud ? `Quartz ${appState.cfg.provider.toUpperCase()}` : `Quartz ${appState.cfg.mode}`;
+      }
+    }
+
+    // Navigation & Chat History Actions
+    function goHomeOrNewChat() {
+      const curr = activeChat();
+      if (curr && curr.messages.length === 0) {
+        document.getElementById('quartz-input')?.focus();
+        return;
+      }
+      createNewChat(false);
+    }
+
+    function createNewChat(announce = false) {
+      if (appState.isStreaming) stopStreaming();
+      appState.editingMsgId = null;
+      appState.attachedFile = null;
+
+      // Reuse an existing empty chat at top instead of piling up blanks
+      const existingEmpty = appState.chats.find((c) => c.messages.length === 0);
+      if (existingEmpty) {
+        appState.activeChatId = existingEmpty.id;
+      } else {
+        const fresh = makeChat('New Chat', []);
+        appState.chats.unshift(fresh);
+        appState.activeChatId = fresh.id;
+      }
+
+      persistState();
+      renderWorkspace();
+      renderHistoryList();
+      if (announce) toast('New chat ready', 'info');
+      setTimeout(() => document.getElementById('quartz-input')?.focus(), 30);
+    }
+
+    function switchToChat(chatId) {
+      if (appState.isStreaming) stopStreaming();
+      appState.editingMsgId = null;
+      appState.activeChatId = chatId;
+      persistState();
+      renderWorkspace();
+      renderHistoryList();
+      closeDrawer();
+    }
+
+    function showCustomDialog({ title, desc, inputVal = null, confirmText = 'Confirm', danger = false }) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('custom-dialog');
+        const tEl = document.getElementById('cd-title');
+        const dEl = document.getElementById('cd-desc');
+        const iEl = document.getElementById('cd-input');
+        const okBtn = document.getElementById('cd-confirm');
+        const noBtn = document.getElementById('cd-cancel');
+
+        tEl.textContent = title;
+        dEl.textContent = desc;
+
+        if (inputVal !== null) {
+          iEl.classList.remove('hidden');
+          iEl.value = inputVal;
+        } else {
+          iEl.classList.add('hidden');
+          iEl.value = '';
+        }
+
+        okBtn.textContent = confirmText;
+        okBtn.className = danger
+          ? 'px-4 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition'
+          : 'px-4 py-1.5 rounded-xl text-xs font-semibold bg-quartzBlue hover:bg-quartzBlueGlow text-white transition';
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        if (inputVal !== null) {
+          setTimeout(() => {
+            iEl.focus();
+            iEl.select();
+          }, 30);
+        }
+
+        const done = (val) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          okBtn.removeEventListener('click', onOk);
+          noBtn.removeEventListener('click', onNo);
+          iEl.removeEventListener('keydown', onKey);
+          resolve(val);
+        };
+
+        const onOk = () => done(inputVal !== null ? iEl.value.trim() : true);
+        const onNo = () => done(null);
+        const onKey = (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            onOk();
+          } else if (e.key === 'Escape') {
+            onNo();
+          }
+        };
+
+        okBtn.addEventListener('click', onOk);
+        noBtn.addEventListener('click', onNo);
+        iEl.addEventListener('keydown', onKey);
+      });
+    }
+
+    async function renameChatById(chatId) {
+      const chat = appState.chats.find((c) => c.id === chatId);
+      if (!chat) return;
+      const updated = await showCustomDialog({
+        title: 'Rename Chat',
+        desc: 'Enter a new title for this conversation.',
+        inputVal: chat.title,
+        confirmText: 'Save',
+      });
+      if (updated) {
+        chat.title = updated.slice(0, 75);
+        chat.updatedAt = Date.now();
+        persistState();
+        renderHistoryList();
+        updateHeaderTitle();
+        toast('Chat renamed', 'success');
+      }
+    }
+
+    function promptRenameActiveChat() {
+      const curr = activeChat();
+      if (curr) renameChatById(curr.id);
+    }
+
+    async function deleteChatById(chatId, ev) {
+      if (ev) ev.stopPropagation();
+      const chat = appState.chats.find((c) => c.id === chatId);
+      if (!chat) return;
+      const ok = await showCustomDialog({
+        title: 'Delete Conversation',
+        desc: `Delete "${chat.title}" permanently?`,
+        confirmText: 'Delete',
+        danger: true,
+      });
+      if (!ok) return;
+
+      if (appState.isStreaming && appState.activeChatId === chatId) stopStreaming();
+      appState.chats = appState.chats.filter((c) => c.id !== chatId);
+      if (appState.chats.length === 0) {
+        appState.chats = [makeChat('New Chat', [])];
+      }
+      if (appState.activeChatId === chatId) {
+        appState.activeChatId = appState.chats[0].id;
+      }
+      persistState();
+      renderWorkspace();
+      renderHistoryList();
+      toast('Chat deleted', 'info');
+    }
+
+    function clearHistorySearch() {
+      const inp = document.getElementById('history-search-input');
+      if (inp) {
+        inp.value = '';
+        renderHistoryList();
+        inp.focus();
+      }
+    }
+
+    // JSON Export / Import
+    function exportHistoryJSON() {
+      try {
+        const blob = new Blob(
+          [JSON.stringify({ app: 'Quartz AI', exportedAt: new Date().toISOString(), chats: appState.chats }, null, 2)],
+          { type: 'application/json' }
+        );
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `quartz-history-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast('Exported chat history JSON', 'success');
+      } catch (_) {
+        toast('Export failed', 'error');
+      }
+    }
+
+    function triggerImportJSON() {
+      document.getElementById('import-json-file')?.click();
+    }
+
+    function handleImportJSON(e) {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.chats) ? parsed.chats : null;
+          if (!list) {
+            toast('Invalid JSON structure', 'error');
+            return;
+          }
+          const clean = list
+            .filter((x) => x && typeof x === 'object')
+            .map((x) => ({
+              id: 'qchat_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+              title: String(x.title || 'Imported Chat').slice(0, 75),
+              updatedAt: Number(x.updatedAt) || Date.now(),
+              messages: Array.isArray(x.messages)
+                ? x.messages
+                    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+                    .map((m) => ({
+                      id: m.id || 'qmsg_' + Math.random().toString(36).slice(2, 7),
+                      role: m.role,
+                      content: m.content,
+                      timestamp: Number(m.timestamp) || Date.now(),
+                    }))
+                : [],
+            }));
+          if (!clean.length) {
+            toast('No chats found in JSON', 'warn');
+            return;
+          }
+          appState.chats = [...clean, ...appState.chats];
+          appState.activeChatId = appState.chats[0].id;
+          persistState();
+          renderWorkspace();
+          renderHistoryList();
+          toast(`Imported ${clean.length} chat(s)`, 'success');
+        } catch (_) {
+          toast('Could not parse JSON file', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Attachments & Presets & Quick Rail Actions
+    function triggerAttachFile() {
+      document.getElementById('attach-file-input')?.click();
+    }
+
+    function handleAttachedFile(e) {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      if (file.size > 200 * 1024) {
+        toast('File too large (max 200KB)', 'warn');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        appState.attachedFile = {
+          name: file.name,
+          content: String(reader.result || '').slice(0, 12000),
+        };
+        updateAttachmentBanner();
+        toast(`Attached ${file.name}`, 'success');
+      };
+      reader.readAsText(file);
+    }
+
+    function clearAttachment() {
+      appState.attachedFile = null;
+      updateAttachmentBanner();
+    }
+
+    function updateAttachmentBanner() {
+      const banner = document.getElementById('attachment-banner');
+      const label = document.getElementById('attachment-label');
+      if (!banner || !label) return;
+      if (appState.attachedFile) {
+        label.textContent = `Attached: ${appState.attachedFile.name}`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function openPresetsModal() {
+      const modal = document.getElementById('presets-modal');
+      const list = document.getElementById('presets-list');
+      list.innerHTML = PRESET_TEMPLATES.map(
+        (p) => `
+          <button
+            type="button"
+            onclick="applyPreset(${JSON.stringify(p.prompt).replace(/"/g, '&quot;')})"
+            class="p-3.5 rounded-xl bg-quartzPill hover:bg-quartzHover border border-white/[0.07] text-left transition group"
+          >
+            <div class="text-xs font-semibold text-white group-hover:text-blue-300">${esc(p.title)}</div>
+            <div class="text-[11px] text-gray-400 mt-1 leading-relaxed">${esc(p.desc)}</div>
+          </button>
+        `
+      ).join('');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePresetsModal() {
+      const modal = document.getElementById('presets-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function applyPreset(promptText) {
+      closePresetsModal();
+      const inp = document.getElementById('quartz-input');
+      if (inp) {
+        inp.value = promptText;
+        autoGrowInput(inp);
+        inp.focus();
+      }
+    }
+
+    function quickCodePrompt() {
+      selectResponseMode('Code');
+      const inp = document.getElementById('quartz-input');
+      if (inp && !inp.value.trim()) {
+        inp.value = 'Write a clean, fast debounce utility in JavaScript with examples.';
+        autoGrowInput(inp);
+        inp.focus();
+      }
+    }
+
+    function quickLearnPrompt() {
+      selectResponseMode('Deep');
+      const inp = document.getElementById('quartz-input');
+      if (inp && !inp.value.trim()) {
+        inp.value = 'Break down how browser localStorage and caching work step by step.';
+        autoGrowInput(inp);
+        inp.focus();
+      }
+    }
+
+    // Voice Input (Web Speech API)
+    function toggleVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        toast('Voice input not supported in this browser', 'warn');
+        return;
+      }
+
+      if (appState.isListening && appState.recognition) {
+        appState.recognition.stop();
+        return;
+      }
+
+      const rec = new SpeechRec();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      appState.recognition = rec;
+
+      const btn = document.getElementById('voice-btn');
+
+      rec.onstart = () => {
+        appState.isListening = true;
+        btn?.classList.add('text-rose-400', 'voice-active');
+        toast('Listening... speak now', 'info');
+      };
+
+      rec.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript || '';
+        if (transcript) {
+          const inp = document.getElementById('quartz-input');
+          if (inp) {
+            inp.value = (inp.value ? inp.value + ' ' : '') + transcript;
+            autoGrowInput(inp);
+            inp.focus();
+          }
+        }
+      };
+
+      rec.onerror = () => {
+        toast('Could not capture voice', 'warn');
+      };
+
+      rec.onend = () => {
+        appState.isListening = false;
+        btn?.classList.remove('text-rose-400', 'voice-active');
+      };
+
+      try {
+        rec.start();
+      } catch (_) {
+        appState.isListening = false;
+        btn?.classList.remove('text-rose-400', 'voice-active');
+      }
+    }
+
+    // Settings Modal
+    function openSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      document.getElementById('cfg-user-name').value = appState.cfg.userName;
+      document.getElementById('cfg-stream-speed').value = appState.cfg.streamSpeed;
+      document.getElementById('cfg-api-provider').value = appState.cfg.provider;
+      document.getElementById('cfg-api-key').value = appState.cfg.apiKey;
+      document.getElementById('cfg-system-prompt').value = appState.cfg.systemPrompt;
+
+      const info = document.getElementById('settings-engine-info');
+      const hasCloud = appState.cfg.provider !== 'builtin' && appState.cfg.apiKey.trim();
+      if (hasCloud) {
+        info.className = 'p-3 rounded-xl border bg-emerald-950/35 border-emerald-500/35 text-emerald-200 text-xs leading-relaxed';
+        info.textContent = `Connected to ${appState.cfg.provider.toUpperCase()} cloud API using your saved key.`;
+      } else {
+        info.className = 'p-3 rounded-xl border bg-blue-950/35 border-blue-500/35 text-blue-200 text-xs leading-relaxed';
+        info.textContent = 'Quartz Built-in Instant Engine is active: zero-lag, instant replies out of the box with no API key needed.';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveSettingsModal() {
+      appState.cfg = {
+        ...appState.cfg,
+        userName: (document.getElementById('cfg-user-name').value.trim() || 'Explorer').slice(0, 32),
+        streamSpeed: document.getElementById('cfg-stream-speed').value,
+        provider: document.getElementById('cfg-api-provider').value,
+        apiKey: document.getElementById('cfg-api-key').value.trim(),
+        systemPrompt: document.getElementById('cfg-system-prompt').value.trim() || DEFAULT_CFG.systemPrompt,
+      };
+      persistState();
+      closeSettingsModal();
+      updateAvatarBadge();
+      updateModeLabels();
+      renderWorkspace();
+      toast('Settings saved', 'success');
+    }
+
+    function updateAvatarBadge() {
+      const badge = document.getElementById('user-avatar-btn');
+      if (badge) {
+        const letter = (appState.cfg.userName || 'Q').charAt(0).toUpperCase();
+        badge.textContent = letter;
+        badge.title = `${appState.cfg.userName} — Settings`;
+      }
+    }
+
+    // Input & Sending Logic
+    function autoGrowInput(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 144) + 'px';
+    }
+
+    function onInputKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (!appState.isStreaming) submitPrompt();
+      }
+    }
+
+    function runSuggestion(text) {
+      const inp = document.getElementById('quartz-input');
+      if (inp) {
+        inp.value = text;
+      }
+      submitPrompt(text);
+    }
+
+    async function submitPrompt(forcedText = null) {
+      if (appState.isStreaming) return;
+      const inp = document.getElementById('quartz-input');
+      let raw = forcedText !== null ? forcedText : (inp ? inp.value : '');
+      raw = raw.trim();
+
+      if (appState.attachedFile) {
+        const fileBlock = `\n\n[Attached File: ${appState.attachedFile.name}]\n\`\`\`\n${appState.attachedFile.content}\n\`\`\``;
+        raw = (raw || `Analyze ${appState.attachedFile.name}`) + fileBlock;
+        appState.attachedFile = null;
+      }
+
+      if (!raw) return;
+
+      const chat = activeChat();
+      if (!chat) return;
+
+      if (inp) {
+        inp.value = '';
+        autoGrowInput(inp);
+      }
+      updateAttachmentBanner();
+
+      if (chat.messages.length === 0) {
+        const cleanTitle = raw.replace(/\[Attached File:[\s\S]*$/, '').trim();
+        chat.title = cleanTitle.length > 38 ? cleanTitle.slice(0, 38).trim() + '...' : (cleanTitle || 'New Chat');
+      }
+
+      chat.messages.push({
+        id: 'qmsg_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+        role: 'user',
+        content: raw,
+        mode: appState.cfg.mode,
+        timestamp: Date.now(),
+      });
+
+      chat.updatedAt = Date.now();
+      persistState();
+      renderWorkspace();
+      renderHistoryList();
+      await generateQuartzReply(chat);
+    }
+
+    function startEditUserMsg(msgId) {
+      if (appState.isStreaming) return;
+      appState.editingMsgId = msgId;
+      renderWorkspace(true);
+      const box = document.getElementById(`edit-box-${msgId}`);
+      if (box) {
+        box.focus();
+        box.setSelectionRange(box.value.length, box.value.length);
+      }
+    }
+
+    function cancelEditUserMsg() {
+      appState.editingMsgId = null;
+      renderWorkspace(true);
+    }
+
+    async function saveEditAndResend(msgId) {
+      if (appState.isStreaming) return;
+      const chat = activeChat();
+      const box = document.getElementById(`edit-box-${msgId}`);
+      const nextText = box ? box.value.trim() : '';
+      if (!nextText) {
+        toast('Message cannot be empty', 'warn');
+        return;
+      }
+      const idx = chat.messages.findIndex((m) => m.id === msgId);
+      if (idx === -1) return;
+
+      chat.messages[idx].content = nextText;
+      chat.messages[idx].timestamp = Date.now();
+      chat.messages = chat.messages.slice(0, idx + 1);
+      chat.updatedAt = Date.now();
+      appState.editingMsgId = null;
+      persistState();
+      renderWorkspace();
+      renderHistoryList();
+      await generateQuartzReply(chat);
+    }
+
+    async function regenerateAssistantMsg(msgId) {
+      if (appState.isStreaming) return;
+      const chat = activeChat();
+      const idx = chat.messages.findIndex((m) => m.id === msgId);
+      if (idx === -1) return;
+      chat.messages = chat.messages.slice(0, idx);
+      chat.updatedAt = Date.now();
+      persistState();
+      renderWorkspace();
+      await generateQuartzReply(chat);
+    }
+
+    function stopStreaming() {
+      if (!appState.isStreaming) return;
+      if (appState.abortController) {
+        try { appState.abortController.abort(); } catch (_) {}
+      }
+      if (appState.streamInterval) {
+        clearInterval(appState.streamInterval);
+        appState.streamInterval = null;
+      }
+      appState.isStreaming = false;
+      appState.abortController = null;
+      updateStreamButtons();
+      persistState();
+      renderWorkspace(true);
+    }
+
+    function updateStreamButtons() {
+      const sendBtn = document.getElementById('send-prompt-btn');
+      const stopBtn = document.getElementById('stop-stream-btn');
+      if (!sendBtn || !stopBtn) return;
+      if (appState.isStreaming) {
+        sendBtn.classList.add('hidden');
+        stopBtn.classList.remove('hidden');
+        stopBtn.classList.add('flex');
+      } else {
+        sendBtn.classList.remove('hidden');
+        stopBtn.classList.add('hidden');
+        stopBtn.classList.remove('flex');
+      }
+    }
+
+    async function generateQuartzReply(chat) {
+      appState.isStreaming = true;
+      appState.abortController = new AbortController();
+      updateStreamButtons();
+
+      const assistantMsg = {
+        id: 'qmsg_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+        role: 'assistant',
+        content: '',
+        streaming: true,
+        timestamp: Date.now(),
+      };
+
+      chat.messages.push(assistantMsg);
+      renderWorkspace(true);
+      scrollWorkspaceBottom(true);
+
+      const contextMsgs = chat.messages.slice(0, -1);
+      const useCloud = appState.cfg.provider !== 'builtin' && Boolean(appState.cfg.apiKey.trim());
+
+      try {
+        let replyText = '';
+        if (useCloud && appState.cfg.provider === 'gemini') {
+          replyText = await callGeminiAPI(contextMsgs, appState.abortController.signal);
+        } else if (useCloud && appState.cfg.provider === 'openai') {
+          replyText = await callOpenAICompatAPI(contextMsgs, appState.abortController.signal);
+        } else {
+          replyText = buildUltraFastQuartzReply(contextMsgs, appState.cfg.mode);
+        }
+
+        await deliverReplyWithSpeed(assistantMsg, replyText);
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          if (!assistantMsg.content) assistantMsg.content = '_Stopped._';
+        } else {
+          assistantMsg.content = `**API Error:** ${esc(err.message || 'Request failed')}\n\nSwitch back to **Quartz Built-in Instant Engine** in Settings anytime.`;
+          toast('Cloud API error — check Settings', 'warn');
+        }
+      } finally {
+        assistantMsg.streaming = false;
+        assistantMsg.timestamp = Date.now();
+        appState.isStreaming = false;
+        appState.abortController = null;
+        if (appState.streamInterval) {
+          clearInterval(appState.streamInterval);
+          appState.streamInterval = null;
+        }
+        chat.updatedAt = Date.now();
+        persistState();
+        updateStreamButtons();
+        renderHistoryList();
+        renderWorkspace(true);
+        scrollWorkspaceBottom(false);
+      }
+    }
+
+    function deliverReplyWithSpeed(msgObj, fullText) {
+      return new Promise((resolve) => {
+        if (appState.cfg.streamSpeed === 'instant' || fullText.length < 60) {
+          msgObj.content = fullText;
+          renderWorkspace(true);
+          resolve();
+          return;
+        }
+
+        const isUltra = appState.cfg.streamSpeed !== 'smooth';
+        const intervalMs = isUltra ? 10 : 20;
+        const stepChars = isUltra
+          ? Math.max(24, Math.ceil(fullText.length / 26))
+          : Math.max(10, Math.ceil(fullText.length / 55));
+
+        let idx = 0;
+        appState.streamInterval = setInterval(() => {
+          if (!appState.isStreaming) {
+            clearInterval(appState.streamInterval);
+            appState.streamInterval = null;
+            resolve();
+            return;
+          }
+          idx = Math.min(fullText.length, idx + stepChars);
+          msgObj.content = fullText.slice(0, idx);
+          renderWorkspace(true);
+          scrollWorkspaceBottom(true);
+
+          if (idx >= fullText.length) {
+            clearInterval(appState.streamInterval);
+            appState.streamInterval = null;
+            resolve();
+          }
+        }, intervalMs);
+      });
+    }
+
+    async function callGeminiAPI(historyMsgs, signal) {
+      const key = appState.cfg.apiKey.trim();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+      const contents = historyMsgs.map((m) => ({
+        role: m.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: m.content }],
+      }));
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal,
+        body: JSON.stringify({
+          contents,
+          systemInstruction: { parts: [{ text: `${appState.cfg.systemPrompt} Current mode: ${appState.cfg.mode}.` }] },
+          generationConfig: { temperature: appState.cfg.mode === 'Code' ? 0.25 : 0.65 },
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('').trim();
+      if (!text) throw new Error('Empty response from Gemini');
+      return text;
+    }
+
+    async function callOpenAICompatAPI(historyMsgs, signal) {
+      const key = appState.cfg.apiKey.trim();
+      const messages = [
+        { role: 'system', content: `${appState.cfg.systemPrompt} Current mode: ${appState.cfg.mode}.` },
+        ...historyMsgs.map((m) => ({ role: m.role, content: m.content })),
+      ];
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${key}`,
+        },
+        signal,
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          messages,
+          temperature: appState.cfg.mode === 'Code' ? 0.25 : 0.65,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      const text = data?.choices?.[0]?.message?.content?.trim();
+      if (!text) throw new Error('Empty response from API');
+      return text;
+    }
+
+    // Ultra-fast Built-in Quartz Intelligence Engine (Zero network delay)
+    function buildUltraFastQuartzReply(historyMsgs, mode) {
+      const lastUser = [...historyMsgs].reverse().find((m) => m.role === 'user');
+      const prompt = (lastUser?.content || '').trim();
+      const low = prompt.toLowerCase();
+      const user = appState.cfg.userName || 'Explorer';
+
+      if (/^(hi|hello|hey|aoa|salam|assalam|yo)\b/i.test(low)) {
+        return `Hey **${user}** — **Quartz** is ready in **${mode}** mode.\n\nAsk me anything: code, architecture, step-by-step guides, or quick answers.`;
+      }
+
+      if (mode === 'Code' || /\b(code|js|javascript|python|html|css|function|api|bug|sql|react|node)\b/i.test(low)) {
+        return `Here is a fast, clean solution for **"${esc(prompt.slice(0, 72))}"**:\n\n\`\`\`javascript\n// Fast, resilient helper with clean error handling\nasync function runTask(fn, retries = 2) {\n  for (let attempt = 0; attempt <= retries; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt === retries) throw err;\n      await new Promise((r) => setTimeout(r, 120 * (attempt + 1)));\n    }\n  }\n}\n\`\`\`\n\n- **Why this works:** Retries transient failures cleanly without blocking UI.\n- Want a different language or full component? Tell me your exact stack.`;
+      }
+
+      if (/\b(github|pages|deploy|host|publish)\b/i.test(low)) {
+        return `### Ship Quartz on GitHub Pages in 60 Seconds\n\n1. Upload this single file as \`index.html\` in your GitHub repo root.\n2. Open **Settings -> Pages**.\n3. Set source to **Deploy from a branch** -> \`main\` / \`/ (root)\` -> **Save**.\n4. Open \`https://<your-username>.github.io/<repo>/\`.\n\nAll chat history and settings persist automatically in \`localStorage\`.`;
+      }
+
+      if (mode === 'Fast') {
+        return `**Quick Answer (${user}):**\n\n- **Core takeaway:** Break *"${esc(prompt.slice(0, 95))}"* into clear inputs, fast execution, and verifiable output.\n- **Next move:** Share any specific constraint or example and I'll tailor it immediately.`;
+      }
+
+      return `### Quartz Breakdown (${mode} Mode)\n\n**Focus:** ${esc(prompt.slice(0, 150))}\n\n1. **Define the Target:** Lock down the exact input, output, and success criteria.\n2. **Build the Core Path:** Keep the happy path simple, fast, and easy to read.\n3. **Handle Edge Cases:** Add guardrails for empty states, invalid inputs, and errors.\n4. **Ship & Refine:** Test on desktop and mobile, then iterate from real usage.`;
+    }
+
+    // Markdown & Code Renderer
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function highlightSyntax(code) {
+      let out = esc(code);
+      out = out.replace(/(\/\/[^\n]*|#[^\n]*)/g, '<span class="tok-cm">$1</span>');
+      out = out.replace(/(&quot;(?:\\.|[^&])*?&quot;|&#39;(?:\\.|[^&])*?&#39;|`(?:\\.|[^`])*?`)/g, '<span class="tok-str">$1</span>');
+      out = out.replace(
+        /\b(const|let|var|function|return|if|else|for|while|async|await|try|catch|throw|new|class|import|from|export|default)\b/g,
+        '<span class="tok-kw">$1</span>'
+      );
+      out = out.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
+      out = out.replace(/\b([a-zA-Z_][a-zA-Z0-9_]*)(?=\s*\()/g, '<span class="tok-fn">$1</span>');
+      return out;
+    }
+
+    function formatInlineMd(text) {
+      let s = esc(text);
+      s = s.replace(/`([^`\n]+)`/g, '<code class="quartz-inline-code">$1</code>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-white">$1</strong>');
+      s = s.replace(/\*([^*\n]+)\*/g, '<em class="italic text-gray-200">$1</em>');
+      return s;
+    }
+
+    function renderMarkdown(raw) {
+      const blocks = [];
+      const prepared = String(raw || '').replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = blocks.length;
+        blocks.push({ lang: (lang || 'code').trim().toLowerCase(), code: code.replace(/\n$/, '') });
+        return `\n@@QCODE_${idx}@@\n`;
+      });
+
+      const lines = prepared.split('\n');
+      let html = '';
+      let inUl = false;
+
+      const closeUl = () => {
+        if (inUl) {
+          html += '</ul>';
+          inUl = false;
+        }
+      };
+
+      for (const line of lines) {
+        const t = line.trim();
+        const m = t.match(/^@@QCODE_(\d+)@@$/);
+        if (m) {
+          closeUl();
+          const b = blocks[Number(m[1])];
+          const preId = 'qpre_' + Math.random().toString(36).slice(2, 8);
+          html += `
+            <div class="quartz-code-wrap">
+              <div class="flex items-center justify-between px-3 py-1.5 bg-white/[0.03] border-b border-white/[0.07] text-[11px]">
+                <span class="font-mono text-gray-400 uppercase">${esc(b.lang)}</span>
+                <button type="button" data-pre="${preId}" onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded-md bg-white/[0.07] hover:bg-white/[0.14] text-gray-200 font-medium transition">
+                  Copy
+                </button>
+              </div>
+              <pre id="${preId}" data-code="${esc(b.code)}" class="p-3 overflow-x-auto text-xs font-mono leading-relaxed text-gray-200"><code>${highlightSyntax(b.code)}</code></pre>
+            </div>
+          `;
+          continue;
+        }
+
+        if (!t) {
+          closeUl();
+          continue;
+        }
+
+        if (t.startsWith('### ')) {
+          closeUl();
+          html += `<h4 class="text-sm font-semibold text-white mt-3 mb-1">${formatInlineMd(t.slice(4))}</h4>`;
+        } else if (t.startsWith('## ')) {
+          closeUl();
+          html += `<h3 class="text-base font-semibold text-white mt-3.5 mb-1">${formatInlineMd(t.slice(3))}</h3>`;
+        } else if (t.startsWith('# ')) {
+          closeUl();
+          html += `<h2 class="text-lg font-bold text-white mt-4 mb-1.5">${formatInlineMd(t.slice(2))}</h2>`;
+        } else if (t.startsWith('> ')) {
+          closeUl();
+          html += `<blockquote class="border-l-2 border-blue-400/70 pl-3 my-2 text-gray-300 italic">${formatInlineMd(t.slice(2))}</blockquote>`;
+        } else if (/^[-*]\s+/.test(t)) {
+          if (!inUl) {
+            html += '<ul class="list-disc pl-5 space-y-1 my-1.5 text-gray-200">';
+            inUl = true;
+          }
+          html += `<li>${formatInlineMd(t.replace(/^[-*]\s+/, ''))}</li>`;
+        } else {
+          closeUl();
+          html += `<p class="my-1.5 leading-relaxed text-gray-200">${formatInlineMd(t)}</p>`;
+        }
+      }
+
+      closeUl();
+      return html;
+    }
+
+    function copyToClip(str, label = 'Copied') {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(str).then(() => toast(label, 'success')).catch(() => execCopyFallback(str, label));
+      } else {
+        execCopyFallback(str, label);
+      }
+    }
+
+    function execCopyFallback(str, label) {
+      const ta = document.createElement('textarea');
+      ta.value = str;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast(label, 'success');
+      } catch (_) {
+        toast('Copy failed', 'error');
+      }
+      ta.remove();
+    }
+
+    function copyCodeBlock(btn) {
+      const pre = document.getElementById(btn.getAttribute('data-pre'));
+      if (!pre) return;
+      const raw = (pre.getAttribute('data-code') || '').replace(/&quot;/g, '"').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
+      copyToClip(raw, 'Code copied');
+      const prev = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    }
+
+    function copyMsgText(msgId) {
+      const msg = activeChat()?.messages.find((m) => m.id === msgId);
+      if (msg) copyToClip(msg.content, 'Copied to clipboard');
+    }
+
+    // Render History Drawer List
+    function renderHistoryList() {
+      const container = document.getElementById('history-list-container');
+      const countBadge = document.getElementById('drawer-chat-count');
+      const dot = document.getElementById('history-count-dot');
+      const q = (document.getElementById('history-search-input')?.value || '').trim().toLowerCase();
+      const clearBtn = document.getElementById('history-clear-search');
+
+      const nonEmptyChats = appState.chats.filter((c) => c.messages.length > 0);
+      if (countBadge) countBadge.textContent = String(nonEmptyChats.length);
+      if (dot) dot.classList.toggle('hidden', nonEmptyChats.length === 0);
+      if (clearBtn) clearBtn.classList.toggle('hidden', q.length === 0);
+
+      if (!container) return;
+
+      const list = appState.chats.filter((c) => {
+        if (!q) return true;
+        return (c.title || '').toLowerCase().includes(q) || c.messages.some((m) => (m.content || '').toLowerCase().includes(q));
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 px-3 text-xs text-gray-500">No matching chats</div>`;
+        return;
+      }
+
+      container.innerHTML = list
+        .map((c) => {
+          const active = c.id === appState.activeChatId;
+          const last = c.messages[c.messages.length - 1];
+          const sub = last ? last.content.replace(/```[\s\S]*?```/g, '[Code]').replace(/\s+/g, ' ').trim() : 'Ready for prompt';
+          return `
+            <div
+              onclick="switchToChat('${c.id}')"
+              class="group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl cursor-pointer transition ${
+                active ? 'bg-blue-500/15 border border-blue-500/30 text-white' : 'hover:bg-white/[0.06] border border-transparent text-gray-300'
+              }"
+            >
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-medium truncate">${esc(c.title)}</div>
+                <div class="text-[11px] text-gray-500 truncate mt-0.5">${esc(sub)}</div>
+              </div>
+              <div class="flex items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition">
+                <button type="button" onclick="event.stopPropagation(); renameChatById('${c.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/[0.08]" title="Rename">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                  </svg>
+                </button>
+                <button type="button" onclick="deleteChatById('${c.id}', event)" class="p-1.5 rounded-lg text-gray-400 hover:text-rose-400 hover:bg-rose-500/15" title="Delete">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function updateHeaderTitle() {
+      const chat = activeChat();
+      const btn = document.getElementById('active-title-btn');
+      const lbl = document.getElementById('active-chat-label');
+      if (!btn || !lbl || !chat) return;
+      if (chat.messages.length > 0) {
+        btn.classList.remove('hidden');
+        btn.classList.add('inline-flex');
+        lbl.textContent = chat.title;
+      } else {
+        btn.classList.add('hidden');
+        btn.classList.remove('inline-flex');
+      }
+    }
+
+    function suggestionIconSvg(name) {
+      if (name === 'paperclip') {
+        return `<svg class="w-4 h-4 text-gray-300 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg>`;
+      }
+      if (name === 'book') {
+        return `<svg class="w-4 h-4 text-gray-300 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>`;
+      }
+      return `<svg class="w-4 h-4 text-gray-300 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+    }
+
+    // Mount composer template cleanly into either Hero or Bottom Dock
+    function mountComposerTo(targetEl) {
+      const inp = document.getElementById('quartz-input');
+      const savedVal = inp ? inp.value : '';
+      const tpl = document.getElementById('composer-template');
+      if (!tpl || !targetEl) return;
+
+      // Detach existing live composer node if already created
+      let liveComposer = document.getElementById('live-composer-root');
+      if (!liveComposer) {
+        const frag = tpl.content.cloneNode(true);
+        liveComposer = frag.firstElementChild;
+        liveComposer.id = 'live-composer-root';
+      }
+
+      if (liveComposer.parentElement !== targetEl) {
+        targetEl.innerHTML = '';
+        targetEl.appendChild(liveComposer);
+      }
+
+      const nextInp = document.getElementById('quartz-input');
+      if (nextInp && savedVal && nextInp.value !== savedVal) {
+        nextInp.value = savedVal;
+        autoGrowInput(nextInp);
+      }
+      updateModeLabels();
+      updateAttachmentBanner();
+      updateStreamButtons();
+    }
+
+    function renderWorkspace(isTick = false) {
+      updateHeaderTitle();
+      const chat = activeChat();
+      const inner = document.getElementById('workspace-inner');
+      const bottomDock = document.getElementById('bottom-composer-dock');
+      const bottomSlot = document.getElementById('bottom-composer-slot');
+      if (!chat || !inner || !bottomDock || !bottomSlot) return;
+
+      // Empty Chat -> Centered Hero View ("Where should we start?" + Pill + Quick Suggestions)
+      if (!chat.messages || chat.messages.length === 0) {
+        bottomDock.classList.add('hidden');
+        inner.className = 'w-full max-w-[720px] mx-auto flex-1 flex flex-col justify-center items-center py-6';
+
+        inner.innerHTML = `
+          <div class="w-full flex flex-col items-center ${isTick ? '' : 'msg-anim'}">
+            <h1 class="text-2xl sm:text-[32px] font-medium text-white tracking-tight text-center mb-6">
+              Where should we start?
+            </h1>
+
+            <div id="hero-composer-slot" class="w-full"></div>
+
+            <div class="w-full max-w-[420px] mt-7 space-y-1.5">
+              ${HERO_SUGGESTIONS.map(
+                (s) => `
+                  <button
+                    type="button"
+                    onclick="runSuggestion(${JSON.stringify(s.prompt).replace(/"/g, '&quot;')})"
+                    class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-[13px] text-gray-200 hover:bg-white/[0.05] transition"
+                  >
+                    ${suggestionIconSvg(s.icon)}
+                    <span class="truncate">${esc(s.text)}</span>
+                  </button>
+                `
+              ).join('')}
+            </div>
+          </div>
+        `;
+
+        mountComposerTo(document.getElementById('hero-composer-slot'));
+        return;
+      }
+
+      // Active Conversation -> Stream + Sticky Bottom Pill Dock
+      bottomDock.classList.remove('hidden');
+      inner.className = 'w-full max-w-[740px] mx-auto flex-1 flex flex-col justify-start space-y-5 pb-4';
+
+      const msgsHtml = chat.messages
+        .map((m) => {
+          const timeStr = new Date(m.timestamp || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+          if (m.role === 'user') {
+            const editing = appState.editingMsgId === m.id;
+            if (editing) {
+              return `
+                <div class="flex flex-col items-end">
+                  <div class="w-full max-w-xl rounded-2xl bg-quartzPill border border-blue-500/50 p-3 space-y-2 shadow-xl">
+                    <textarea id="edit-box-${m.id}" rows="3" class="w-full bg-quartzBg border border-white/[0.08] rounded-xl p-2.5 text-sm text-white outline-none resize-none">${esc(m.content)}</textarea>
+                    <div class="flex justify-end gap-2">
+                      <button type="button" onclick="cancelEditUserMsg()" class="px-3 py-1 rounded-lg text-xs text-gray-400 hover:text-white">Cancel</button>
+                      <button type="button" onclick="saveEditAndResend('${m.id}')" class="px-3.5 py-1 rounded-lg text-xs font-semibold bg-quartzBlue hover:bg-quartzBlueGlow text-white">Send</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }
+
+            return `
+              <div class="flex flex-col items-end ${isTick ? '' : 'msg-anim'} group">
+                <div class="max-w-[86%] sm:max-w-[76%] rounded-2xl rounded-br-sm bg-quartzPill border border-white/[0.07] px-4 py-2.5 text-sm text-gray-100 whitespace-pre-wrap break-words leading-relaxed">${esc(m.content)}</div>
+                <div class="flex items-center gap-1.5 mt-1 px-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition text-[11px] text-gray-500">
+                  <span>${timeStr}</span>
+                  <button type="button" onclick="copyMsgText('${m.id}')" class="hover:text-gray-200 px-1.5 py-0.5 rounded">Copy</button>
+                  <button type="button" onclick="startEditUserMsg('${m.id}')" class="hover:text-blue-300 px-1.5 py-0.5 rounded">Edit</button>
+                </div>
+              </div>
+            `;
+          }
+
+          // Assistant Quartz Message
+          return `
+            <div class="flex flex-col items-start ${isTick ? '' : 'msg-anim'} group">
+              <div class="flex items-center gap-2 mb-1.5 px-1">
+                <svg class="w-5 h-5 flex-shrink-0"><use href="#quartz-emblem"></use></svg>
+                <span class="text-xs font-semibold text-gray-200">Quartz</span>
+                <span class="text-[11px] text-gray-500">${timeStr}</span>
+              </div>
+
+              <div class="w-full rounded-2xl bg-quartzCard/75 border border-white/[0.06] px-4 py-3 text-sm text-gray-200 leading-relaxed break-words">
+                ${
+                  m.streaming && !m.content
+                    ? `<span class="text-xs text-gray-400">Thinking...</span>`
+                    : renderMarkdown(m.content)
+                }
+              </div>
+
+              ${
+                !m.streaming
+                  ? `
+                    <div class="flex items-center gap-1.5 mt-1 px-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition text-[11px] text-gray-400">
+                      <button type="button" onclick="copyMsgText('${m.id}')" class="hover:text-white px-1.5 py-0.5 rounded transition">Copy</button>
+                      <button type="button" onclick="regenerateAssistantMsg('${m.id}')" class="hover:text-blue-300 px-1.5 py-0.5 rounded transition">Regenerate</button>
+                    </div>
+                  `
+                  : ''
+              }
+            </div>
+          `;
+        })
+        .join('');
+
+      inner.innerHTML = msgsHtml;
+      mountComposerTo(bottomSlot);
+    }
+
+    function scrollWorkspaceBottom(instant = false) {
+      const sc = document.getElementById('workspace-scroll');
+      if (!sc) return;
+      if (instant) {
+        sc.scrollTop = sc.scrollHeight;
+      } else {
+        sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
+      }
+    }
+
+    // Boot Quartz
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateAvatarBadge();
+      updateModeLabels();
+      renderHistoryList();
+      renderWorkspace();
+      document.getElementById('quartz-input')?.focus();
+    });
+  </script>
+</body>
+</html>
